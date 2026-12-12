@@ -272,7 +272,9 @@
     $("#return-lede").textContent = popupBlocked
       ? "Your browser blocked the new tab. Use the link below to open " + h.partner.name + ", then come back here."
       : h.partner.name + " is open in a new tab. When they email you a prescription or order ID, paste it here.";
-    $("#reopen-partner").textContent = "Open " + h.partner.name + " again";
+    var link = $("#partner-link");
+    link.textContent = popupBlocked ? "Open " + h.partner.name : "Open " + h.partner.name + " again";
+    link.href = S.partnerLink || S.api.partnerLink(h, {});
     $("#done").hidden = true;
     $("#rx-form").hidden = false;
     if (h.rxId) renderDone(h);
@@ -295,11 +297,6 @@
       .catch(function (err) { showErrors($("#rx-errors"), err); });
   }
 
-  function reopen() {
-    var url = S.partnerLink || (S.handoff && S.api.partnerLink(S.handoff, {}));
-    if (url) window.open(url, "_blank", "noopener");
-  }
-
   /* ---------- boot ---------- */
   function boot() {
     fillStates();
@@ -310,7 +307,6 @@
     $("#to-expect").addEventListener("click", renderExpect);
     $("#open-partner").addEventListener("click", openPartner);
     $("#rx-form").addEventListener("submit", onRx);
-    $("#reopen-partner").addEventListener("click", reopen);
     $all("[data-back]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-back")); }); });
 
     detectApi().then(function (api) {

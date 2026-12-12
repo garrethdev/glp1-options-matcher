@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GLP-1 Options Matcher (demo)</title>
+  <meta name="claude:search" content="A demo web app that asks a few questions about insurance, goal and preferences, then recommends one GLP-1 telehealth service with its monthly price, first month and upfront fee. It walks the person through a checklist, opens the service in a new tab and lets them paste the prescription ID they get back. Plain form screens with a progress bar.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -147,7 +148,7 @@
         <div class="errors" id="rx-errors" role="alert" data-testid="rx-errors"></div>
         <button type="submit" class="primary" data-testid="submit-rx">Save my ID</button>
       </form>
-      <p><button type="button" class="link" id="reopen-partner" data-testid="reopen">Open the service again</button></p>
+      <p><a id="partner-link" class="link" href="#" target="_blank" rel="noopener noreferrer" data-testid="partner-link">Open the service again</a></p>
       <div id="done" hidden data-testid="done"></div>
     </section>
   </main>

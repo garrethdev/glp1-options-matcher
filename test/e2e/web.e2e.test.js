@@ -88,6 +88,7 @@ for (const mode of ["server", "in-browser"]) {
     await until(() => !$("#return").hidden, "return screen");
     const tab = await until(() => opened[0] && opened[0].location.href, "new tab url");
     assert.equal(opened[0].opener, null, "new tab cannot script back into ours");
+    assert.equal(page.$("[data-testid=partner-link]").getAttribute("href"), tab, "plain link fallback points at the same place");
     let partnerUrl = new URL(tab, `${base}/`).toString();
     if (mode === "server") {
       assert.match(partnerUrl, /\/go\/h_[A-Z0-9]+\?state=AZ&goal=weight&drug=foundayo$/);
@@ -173,5 +174,18 @@ test("marketplace user sees the coverage source and a cheaper option line", asyn
   await until(() => !page.$("#result").hidden, "result");
   assert.match(page.$("details summary").textContent, /recorded from the CMS API/);
   assert.match(page.$("[data-testid=cheaper]").textContent, /direct from the maker/);
+  page.dom.window.close();
+});
+
+test("when the new tab is blocked, the page offers a plain link instead", async () => {
+  const page = await openPage(`${base}/?mode=local`);
+  page.dom.window.open = () => null;
+  page.$("#intake-form").requestSubmit();
+  await until(() => !page.$("#result").hidden, "result");
+  page.$("[data-testid=continue]").click();
+  page.$("[data-testid=open-partner]").click();
+  await until(() => !page.$("#return").hidden, "return");
+  assert.match(page.$("#return-lede").textContent, /blocked the new tab/);
+  assert.match(page.$("[data-testid=partner-link]").getAttribute("href"), /^\.\/mock-partner\.html\?.*partner=noom-med/);
   page.dom.window.close();
 });
