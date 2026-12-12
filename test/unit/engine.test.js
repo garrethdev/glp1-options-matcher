@@ -1,4 +1,6 @@
 "use strict";
+/* Engine tests: rule specificity and tie breaks, each payer path, safety stops, BMI bands, route
+   choice, ranking by first year cost, and the excluded reasons. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { defaultCatalog, buildCatalog } = require("../../src/data");

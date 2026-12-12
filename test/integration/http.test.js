@@ -1,4 +1,6 @@
 "use strict";
+/* HTTP tests against a real server on a random port: every route, status codes, error shapes,
+   security headers, body limits, and fuzzed bodies that must never cause a 500. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { buildService } = require("../../src");

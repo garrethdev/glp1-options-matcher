@@ -1,4 +1,6 @@
 "use strict";
+/* Handoff tests: create, open, prescription ID, prefill whitelist, no health data stored, email kept
+   only with consent, reminder timing, mailer and store fallbacks. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");

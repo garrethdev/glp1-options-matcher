@@ -1,4 +1,6 @@
 "use strict";
+/* Coverage step. For each brand drug that treats the user's goal, finds the most specific rule that
+   matches the user and returns covered, blocked, unknown (with a hint) or no_plan, plus the rule id. */
 const { COVERAGE } = require("../constants");
 const { ruleApplies, pickWinner } = require("./scope");
 

@@ -3,7 +3,7 @@ const { round2 } = require("../utils/money");
 
 /* Prices one offer on one route. upfrontFeeUsd is display only: the non-drug fees due before the first fill,
    already counted inside firstMonthUsd. yearCostUsd is the ranking key.
-   Prices one offer on one route. drugOverrideUsd comes from a set_price rule (cash route only). */
+   drugOverrideUsd comes from a set_price rule (cash route only). */
 function priceOffer(offer, route, { copayUsd = null, drugOverrideUsd, cfg }) {
   let drugFirst, drugMonthly, copayEstimated = false;
   if (route === "cash") {

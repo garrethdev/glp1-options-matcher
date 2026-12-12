@@ -1,4 +1,6 @@
 "use strict";
+/* Catalog tests: the shipped data tables validate, every row names a real source, ids are unique,
+   and the validator catches each kind of broken row. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { buildCatalog, defaultCatalog } = require("../../src/data");

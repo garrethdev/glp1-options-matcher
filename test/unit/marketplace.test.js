@@ -1,4 +1,6 @@
 "use strict";
+/* Marketplace tests: live API client parsing, snapshot lookup by zip and year, and the fallback chain
+   live -> snapshot -> static rules when the API key is missing, slow or failing. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { defaultCatalog } = require("../../src/data");

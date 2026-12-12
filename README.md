@@ -4,6 +4,16 @@ A person answers a few questions once (state, insurance, goal, height and weight
 
 Plain Node, no runtime dependencies. An LLM never decides anything here: eligibility is deterministic rule rows.
 
+## Docs
+
+- [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): one person from the form to the prescription ID, the rule engine, fallbacks, and how to change the data
+- [docs/API.md](docs/API.md): every endpoint, field, response and error code
+- [docs/CONFIG.md](docs/CONFIG.md): every environment variable, and a going live checklist
+- [docs/DATA.md](docs/DATA.md): products, partners, offers, rules and sources, generated from the code with `npm run docs`
+- [SAMPLE_USERS.md](SAMPLE_USERS.md): 30 sample people and what each one gets
+
+Every code file opens with a comment saying what it does.
+
 ## Run it
 
 ```bash
@@ -13,6 +23,7 @@ npm run users        # prints the sample users table, checked against hand-worke
 npm test             # unit, integration, HTTP and randomized tests (fresh seed each run)
 npm run test:e2e     # the web app in a DOM, against the real server, through the mock partner and back
 npm run test:mutation  # plants 32 bugs one at a time; the suite must catch every one
+npm run docs         # regenerate docs/DATA.md after changing anything in src/data
 ```
 
 One profile from the command line:
@@ -75,7 +86,8 @@ src/
 web/           index.html app.js styles.css mock-partner.html mock-partner.js vendor/ (generated)
 fixtures/users.js   30 sample users with hand-worked answers
 bin/match.js        CLI
-scripts/            build-web.js (dependency free bundler), mutation.js
+scripts/            build-web.js (dependency free bundler), mutation.js, gen-docs.js
+docs/               how it works, API, config, data reference
 test/               unit, integration, property (randomized), e2e
 ```
 

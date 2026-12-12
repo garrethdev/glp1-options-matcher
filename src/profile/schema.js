@@ -1,4 +1,6 @@
 "use strict";
+/* Profile validation. The only door into the engine: every field is checked and normalized here,
+   defaults are filled in, unknown fields are rejected, and every problem is reported at once. */
 const C = require("../constants");
 const { ValidationError } = require("../errors");
 const { isIsoDate } = require("../utils/dates");

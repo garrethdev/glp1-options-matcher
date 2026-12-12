@@ -15,7 +15,9 @@
     "test:random": "TEST_CASES=3000 node --test \"test/property/*.test.js\"",
     "test:e2e": "node scripts/build-web.js && node --test \"test/e2e/*.test.js\"",
     "test:mutation": "node scripts/mutation.js",
-    "test:all": "npm test && npm run test:e2e && npm run test:mutation"
+    "test:all": "npm test && npm run test:e2e && npm run test:mutation",
+    "docs": "node scripts/gen-docs.js",
+    "docs:check": "node scripts/gen-docs.js --check"
   },
   "devDependencies": {
     "jsdom": "^26.1.0"

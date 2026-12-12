@@ -1,4 +1,5 @@
 "use strict";
+/* Profile tests: every field's validation, defaults, cross-field checks, and BMI math and bands. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseProfile } = require("../../src/profile/schema");

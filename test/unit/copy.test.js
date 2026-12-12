@@ -1,4 +1,6 @@
 "use strict";
+/* House style test: no ampersands, em dashes or en dashes in anything a user reads (engine messages,
+   data text, web pages, docs). */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");

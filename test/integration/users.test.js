@@ -1,4 +1,5 @@
 "use strict";
+/* Runs the 30 sample users in fixtures/users.js and checks each against its hand-worked answer. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { runUsers } = require("../../bin/match");

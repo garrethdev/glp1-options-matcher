@@ -1,4 +1,6 @@
 "use strict";
+/* Randomized tests (seeded, replay with TEST_SEED): engine agrees with an independent reference,
+   invariants hold on every answer, payout and row order never change the ranking. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { defaultCatalog, buildCatalog } = require("../../src/data");

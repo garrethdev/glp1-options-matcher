@@ -248,6 +248,8 @@ module.exports = { buildCatalog, defaultCatalog };
 },
 "src/profile/schema.js": function (module, exports, require) {
 "use strict";
+/* Profile validation. The only door into the engine: every field is checked and normalized here,
+   defaults are filled in, unknown fields are rejected, and every problem is reported at once. */
 const C = require("src/constants.js");
 const { ValidationError } = require("src/errors.js");
 const { isIsoDate } = require("src/utils/dates.js");
@@ -627,6 +629,8 @@ module.exports = { computeBmi, qualifyBand };
 },
 "src/engine/coverage.js": function (module, exports, require) {
 "use strict";
+/* Coverage step. For each brand drug that treats the user's goal, finds the most specific rule that
+   matches the user and returns covered, blocked, unknown (with a hint) or no_plan, plus the rule id. */
 const { COVERAGE } = require("src/constants.js");
 const { ruleApplies, pickWinner } = require("src/engine/scope.js");
 
@@ -1390,7 +1394,7 @@ const { round2 } = require("src/utils/money.js");
 
 /* Prices one offer on one route. upfrontFeeUsd is display only: the non-drug fees due before the first fill,
    already counted inside firstMonthUsd. yearCostUsd is the ranking key.
-   Prices one offer on one route. drugOverrideUsd comes from a set_price rule (cash route only). */
+   drugOverrideUsd comes from a set_price rule (cash route only). */
 function priceOffer(offer, route, { copayUsd = null, drugOverrideUsd, cfg }) {
   let drugFirst, drugMonthly, copayEstimated = false;
   if (route === "cash") {

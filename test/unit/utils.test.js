@@ -1,4 +1,5 @@
 "use strict";
+/* Utility tests: dates, money rounding and formatting, stable sort, seeded random, copy checks and ids. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { isIsoDate, inRange, addDays, daysBetween, yearOf } = require("../../src/utils/dates");
