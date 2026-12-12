@@ -43,6 +43,12 @@ const MUTANTS = [
   ["src/engine/cheaper.js", "else if (Number(key) < recMonthly)", "else if (Number(key) > recMonthly)", "cheaper option comparison flipped"]
 ];
 
+
+/* Lists the test files itself: Node 20's --test does not expand globs. */
+function testFiles(dir) {
+  return ["unit", "integration", "property"].flatMap(sub =>
+    fs.readdirSync(path.join(dir, "test", sub)).filter(f => f.endsWith(".test.js")).sort().map(f => path.join("test", sub, f)));
+}
 function copyTree(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
@@ -61,7 +67,7 @@ for (const [file, from, to, name] of MUTANTS) {
   const original = fs.readFileSync(f, "utf8");
   if (!original.includes(from)) { console.log(`?? ${name}: pattern not found in ${file}`); survived++; continue; }
   fs.writeFileSync(f, original.replace(from, to));
-  const r = spawnSync(process.execPath, ["--test", "test/unit/*.test.js", "test/integration/*.test.js", "test/property/*.test.js"], { cwd: work, env: { ...process.env, TEST_CASES: "150", TEST_SEED: "7" }, encoding: "utf8" });
+  const r = spawnSync(process.execPath, ["--test", ...testFiles(work)], { cwd: work, env: { ...process.env, TEST_CASES: "150", TEST_SEED: "7" }, encoding: "utf8" });
   fs.writeFileSync(f, original);
   const caught = r.status !== 0;
   if (!caught) survived++;
