@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock partner sign up (demo)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top"><div class="brand" id="partner-name" data-testid="partner-name">Mock partner</div><div class="mode">Demo partner page</div></header>
+  <main>
+    <div class="callout" data-testid="mock-banner">This is a mock partner page for testing. It is not a real telehealth service. Nothing you enter here leaves this page.</div>
+    <section id="signup">
+      <h1>Start your visit</h1>
+      <form id="mock-form" novalidate>
+        <fieldset>
+          <legend>About you</legend>
+          <label>State <input name="state" maxlength="2" data-testid="mock-state"></label>
+          <label>Goal <input name="goal" data-testid="mock-goal"></label>
+          <label>Medication of interest <input name="drug" data-testid="mock-drug"></label>
+          <label>Email <input name="email" type="email" data-testid="mock-email"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Identity, consent and payment</legend>
+          <p class="hint">On a real service you would upload ID, accept their consent and pay here, yourself.</p>
+          <label class="inline"><input type="checkbox" name="consent" data-testid="mock-consent"> I accept the mock terms (demo only)</label>
+        </fieldset>
+        <div class="errors" id="mock-errors" role="alert"></div>
+        <button type="submit" class="primary" data-testid="mock-submit">Submit my visit</button>
+      </form>
+    </section>
+    <section id="confirmation" hidden>
+      <h1>Visit submitted</h1>
+      <p>A clinician will review your answers. Your order ID is <strong id="order-id" data-testid="order-id"></strong>.</p>
+      <p>Copy it, then go back to the other tab and paste it there.</p>
+    </section>
+  </main>
+  <script src="mock-partner.js"></script>
+</body>
+</html>

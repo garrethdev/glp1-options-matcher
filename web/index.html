@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GLP-1 Options Matcher (demo)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">GLP-1 Options Matcher</div>
+    <div class="mode" id="mode" data-testid="mode">Connecting</div>
+  </header>
+
+  <main>
+    <ol class="steps" aria-label="Progress">
+      <li data-step="intake" class="active">Your answers</li>
+      <li data-step="result">Your option</li>
+      <li data-step="expect">What to expect</li>
+      <li data-step="return">Add your ID</li>
+    </ol>
+
+    <!-- Step 1: intake -->
+    <section id="intake" class="screen" aria-labelledby="intake-title">
+      <h1 id="intake-title">Find the GLP-1 option that fits you</h1>
+      <p class="lede">Answer once. We recommend one service and show the price, any upfront fee and the medication.</p>
+      <form id="intake-form" novalidate>
+        <fieldset>
+          <legend>Where you live</legend>
+          <label>State <select name="state" required data-testid="state"></select></label>
+          <label>ZIP code <span class="opt">optional</span><input name="zip" inputmode="numeric" maxlength="5" placeholder="33130" data-testid="zip"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Insurance</legend>
+          <label>Insurance type
+            <select name="payer" required data-testid="payer">
+              <option value="none">No insurance</option>
+              <option value="employer_fi">Employer plan</option>
+              <option value="employer_sf">Employer plan (self-funded)</option>
+              <option value="marketplace">Marketplace (HealthCare.gov)</option>
+              <option value="medicare">Medicare with Part D</option>
+              <option value="medicaid">Medicaid</option>
+              <option value="tricare_prime">TRICARE Prime</option>
+              <option value="tricare_tfl">TRICARE For Life</option>
+              <option value="fehb">Federal employee plan</option>
+            </select>
+          </label>
+          <label data-show="employer fehb">Carrier or pharmacy benefit
+            <select name="carrier" data-testid="carrier">
+              <option value="">Not sure</option>
+              <option value="caremark">CVS Caremark</option>
+              <option value="express_scripts">Express Scripts</option>
+              <option value="optumrx">OptumRx</option>
+              <option value="kaiser">Kaiser Permanente</option>
+              <option value="bcbsma">Blue Cross Blue Shield of Massachusetts</option>
+              <option value="bcbsmi">Blue Cross Blue Shield of Michigan</option>
+              <option value="uhc">UnitedHealthcare</option>
+              <option value="aetna">Aetna</option>
+              <option value="cigna">Cigna</option>
+              <option value="fep">BCBS Federal Employee Program</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label data-show="employer_fi">Company size
+            <select name="employerSize"><option value="unknown">Not sure</option><option value="under100">Under 100 people</option><option value="100plus">100 or more</option></select>
+          </label>
+          <label data-show="employer fehb">Does your plan cover GLP-1s for weight loss?
+            <select name="planCoverage" data-testid="planCoverage"><option value="unknown">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select>
+          </label>
+          <label data-show="marketplace">Insurer name <span class="opt">optional</span><input name="issuer" maxlength="80" placeholder="Medica" data-testid="issuer"></label>
+          <label data-show="medicare">Filled a GLP-1 through Part D this year?
+            <select name="partD2026Filled"><option value="unknown">Not sure</option><option value="no">No</option><option value="yes">Yes</option></select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your goal</legend>
+          <div class="radios">
+            <label class="inline"><input type="radio" name="goal" value="weight" checked data-testid="goal-weight"> Weight loss</label>
+            <label class="inline"><input type="radio" name="goal" value="diabetes" data-testid="goal-diabetes"> Type 2 diabetes</label>
+          </div>
+          <div class="row" data-show-goal="weight">
+            <label>Height <span class="pair"><input name="heightFt" inputmode="numeric" maxlength="1" placeholder="5" data-testid="heightFt"> ft <input name="heightInches" inputmode="numeric" maxlength="2" placeholder="6" data-testid="heightInches"> in</span></label>
+            <label>Weight <span class="pair"><input name="weightLb" inputmode="numeric" maxlength="3" placeholder="200" data-testid="weightLb"> lb</span></label>
+          </div>
+          <p class="hint" data-show-goal="weight">Optional. We use it to tell you if you are likely to qualify, then forget it.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Preferences</legend>
+          <label>Pill or injection
+            <select name="formPref" data-testid="formPref"><option value="any">No preference</option><option value="pill">Pill</option><option value="injection">Injection</option></select>
+          </label>
+          <label>Medication
+            <select name="drugPref" data-testid="drugPref"><option value="any">No preference</option><option value="semaglutide">Semaglutide</option><option value="tirzepatide">Tirzepatide</option><option value="orforglipron">Orforglipron</option></select>
+          </label>
+          <label>Monthly budget <span class="opt">optional</span><input name="budgetUsd" inputmode="numeric" maxlength="4" placeholder="300" data-testid="budget"></label>
+          <label class="inline"><input type="checkbox" name="compounded" data-testid="compounded"> I am open to compounded medication (not FDA approved, usually cheaper)</label>
+          <label class="inline"><input type="checkbox" name="prepayOk" data-testid="prepay"> I am fine paying for several months upfront</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Safety</legend>
+          <label class="inline"><input type="checkbox" name="pregnant" data-testid="pregnant"> I am pregnant, breastfeeding or trying to get pregnant</label>
+          <label class="inline"><input type="checkbox" name="thyroidCancerHistory" data-testid="thyroid"> I or a close relative had medullary thyroid cancer or MEN 2</label>
+        </fieldset>
+
+        <div class="errors" id="intake-errors" role="alert" data-testid="intake-errors"></div>
+        <button type="submit" class="primary" data-testid="submit-intake">See my option</button>
+      </form>
+    </section>
+
+    <!-- Step 2: result -->
+    <section id="result" class="screen" hidden aria-live="polite">
+      <div id="result-body" data-testid="result"></div>
+      <div class="actions">
+        <button type="button" id="to-expect" class="primary" data-testid="continue">Continue</button>
+        <button type="button" class="link back" data-back="intake">Change my answers</button>
+      </div>
+    </section>
+
+    <!-- Step 3: what to expect -->
+    <section id="expect" class="screen" hidden>
+      <h2 id="expect-title">What to expect</h2>
+      <p class="lede">The service opens in a new tab on our partner link. Keep this tab open: it walks you through and you come back here at the end. You submit their form yourself, including your ID, consent and payment.</p>
+      <ol id="checklist" class="checklist" data-testid="checklist"></ol>
+      <h3>Your answers, ready to copy</h3>
+      <ul id="answers" class="answers" data-testid="answers"></ul>
+      <div class="reminder">
+        <label>Email <span class="opt">optional</span><input name="email" id="email" type="email" maxlength="120" placeholder="you@example.com" data-testid="email"></label>
+        <label class="inline"><input type="checkbox" id="remind" data-testid="remind"> Email me one reminder if I do not come back with my prescription ID</label>
+      </div>
+      <div class="errors" id="expect-errors" role="alert"></div>
+      <div class="actions">
+        <button type="button" id="open-partner" class="primary" data-testid="open-partner">Open partner</button>
+        <button type="button" class="link back" data-back="result">Back</button>
+      </div>
+    </section>
+
+    <!-- Step 4: return with prescription ID -->
+    <section id="return" class="screen" hidden>
+      <h2>Welcome back</h2>
+      <p class="lede" id="return-lede">When the service emails you a prescription or order ID, paste it here.</p>
+      <form id="rx-form" novalidate>
+        <label>Prescription or order ID <input name="rxId" id="rxId" maxlength="40" autocomplete="off" data-testid="rxId"></label>
+        <div class="errors" id="rx-errors" role="alert" data-testid="rx-errors"></div>
+        <button type="submit" class="primary" data-testid="submit-rx">Save my ID</button>
+      </form>
+      <p><button type="button" class="link" id="reopen-partner" data-testid="reopen">Open the service again</button></p>
+      <div id="done" hidden data-testid="done"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p id="disclosure" data-testid="disclosure"></p>
+    <p>Demo build. Prices and partner payouts are unverified and partner links are placeholders. This tool does not give medical advice; a licensed clinician at the service decides whether a medication is right for you.</p>
+  </footer>
+
+  <script src="vendor/matcher.bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

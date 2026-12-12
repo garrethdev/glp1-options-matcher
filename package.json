@@ -1,0 +1,23 @@
+{
+  "name": "glp1-options-matcher",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Recommends one affiliate telehealth GLP-1 service from a person's insurance and health answers, with price, upfront fee and drug, then guides the handoff and prescription ID step.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:web": "node scripts/build-web.js",
+    "start": "node scripts/build-web.js && node src/index.js",
+    "users": "node bin/match.js",
+    "test": "node scripts/build-web.js && node --test \"test/unit/*.test.js\" \"test/integration/*.test.js\" \"test/property/*.test.js\"",
+    "test:random": "TEST_CASES=3000 node --test \"test/property/*.test.js\"",
+    "test:e2e": "node scripts/build-web.js && node --test \"test/e2e/*.test.js\"",
+    "test:mutation": "node scripts/mutation.js",
+    "test:all": "npm test && npm run test:e2e && npm run test:mutation"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
