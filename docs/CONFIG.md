@@ -64,6 +64,7 @@ Off until `DATABASE_URL` is set. Every variable, the calls it switches on and th
 | `EMAIL_CODE_TTL_MINUTES` | `15` | How long an email code works |
 | `ALLOWED_ORIGINS` | empty | Browser origins allowed to call the API from another host, comma separated |
 | `TRUST_PROXY` | `false` | Read the caller address from `X-Forwarded-For`. Only behind your own proxy |
+| `TRUSTED_PROXY_HOPS` | `0` | With `TRUST_PROXY`: how many proxies sit in front of the app. The address is taken that many entries from the right of the header, which a caller cannot forge. `0` takes the first entry, which a caller can forge |
 | `RATE_LIMIT_PER_MINUTE` | `0`, or `120` with the store on | Requests per caller address per minute on API routes. `0` is off |
 | `SESSIONS_PER_HOUR` | `60` | New sessions per caller address |
 | `SENSITIVE_PER_WINDOW` | `10` | Email codes asked for or checked per caller address per 15 minutes |
@@ -79,3 +80,4 @@ These are the settings and data to change before real users:
 5. Set `PARTNER_MODE=live`, `PUBLIC_BASE_URL`, `DATA_DIR`, `MAIL_WEBHOOK_URL`, `ADMIN_TOKEN` and `MARKETPLACE_API_KEY`.
 6. Put an API gateway with rate limits in front. The in app limits are per process.
 7. To keep answers: follow "Switch it on" in [STORED_DATA.md](STORED_DATA.md).
+8. To put it on a host: follow [DEPLOY.md](DEPLOY.md).

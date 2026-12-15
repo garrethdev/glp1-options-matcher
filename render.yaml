@@ -1,0 +1,62 @@
+# Render Blueprint for the recommender API. See docs/DEPLOY.md.
+#
+# No secret lives in this file. Every variable marked "sync: false" is typed into Render's
+# dashboard when the Blueprint is first applied, and can be changed there later.
+# Leaving DATABASE_URL empty starts the service with the health data store switched off.
+services:
+  - type: web
+    name: glp1-options-matcher
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: virginia            # next to the Supabase project in us-east-1
+    plan: starter
+    branch: main
+    autoDeployTrigger: checksPass   # deploy a commit only after its CI checks pass
+    healthCheckPath: /v1/health
+    envVars:
+      - key: LOG_LEVEL
+        value: info
+      - key: PARTNER_MODE
+        value: mock
+      - key: ALLOW_UNCHECKED_WARNING
+        value: "false"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: HEALTH_DATA_KEY_ID
+        value: k1
+      # Render's proxy sits in front, so the caller address comes from X-Forwarded-For.
+      # Set TRUSTED_PROXY_HOPS after the first live request shows how many entries Render adds.
+      - key: TRUST_PROXY
+        value: "true"
+      - key: TRUSTED_PROXY_HOPS
+        value: "0"
+      # The public address of this service, for links in emails. No trailing slash.
+      - key: PUBLIC_BASE_URL
+        sync: false
+      # Postgres URL that logs in as matcher_api. Use Supabase's session pooler address.
+      - key: DATABASE_URL
+        sync: false
+      # Postgres URL that logs in as matcher_jobs.
+      - key: JOBS_DATABASE_URL
+        sync: false
+      # Supabase's CA certificate, pasted as PEM text.
+      - key: DATABASE_CA_CERT
+        sync: false
+      # openssl rand -hex 32. Keep a second copy: without it stored answers cannot be read.
+      - key: HEALTH_DATA_KEY
+        sync: false
+      # openssl rand -hex 32
+      - key: SESSION_SECRET
+        sync: false
+      # Where sign in codes and reminders are POSTed to be mailed.
+      - key: MAIL_WEBHOOK_URL
+        sync: false
+      # The web or mobile app's origin, when it is not served from this service.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Optional. Enables POST /v1/reminders/run.
+      - key: ADMIN_TOKEN
+        sync: false
+      # Optional. CMS Marketplace API key. Lapses after 60 days.
+      - key: MARKETPLACE_API_KEY
+        sync: false
