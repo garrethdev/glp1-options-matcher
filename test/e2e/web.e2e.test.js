@@ -167,6 +167,34 @@ test("safety answers stop the flow with no partner shown", async () => {
   page.dom.window.close();
 });
 
+for (const box of ["pancreatitisHistory", "eatingDisorderHistory"]) {
+  test(`${box} stops the flow with no partner shown`, async () => {
+    const page = await openPage(`${base}/`);
+    set(page, box, true);
+    page.$("#intake-form").requestSubmit();
+    await until(() => !page.$("#result").hidden, "result");
+    assert.match(page.$("[data-testid=status-message]").textContent, /talk with your own doctor/);
+    assert.equal(page.$("[data-testid=continue]").hidden, true);
+    assert.equal(page.$("[data-testid=other-options]"), null);
+    page.dom.window.close();
+  });
+}
+
+test("the two runners up are listed under the pick, cheapest first", async () => {
+  const page = await openPage(`${base}/`);
+  set(page, "state", "OH"); set(page, "compounded", true); set(page, "formPref", "injection");
+  set(page, "heightFt", "5"); set(page, "heightInches", "5"); set(page, "weightLb", "182");
+  page.$("#intake-form").requestSubmit();
+  await until(() => !page.$("#result").hidden, "result");
+  assert.match(page.$("[data-testid=rec-partner]").textContent, /Embody/);
+  const others = [...page.$("[data-testid=other-options]").querySelectorAll("li")].map(li => li.textContent);
+  assert.equal(others.length, 2);
+  assert.match(others[0], /^Shed: /);
+  assert.match(others[1], /^TrimRx: /);
+  assert.doesNotMatch(page.$("#result").textContent, /recommend/i);
+  page.dom.window.close();
+});
+
 test("marketplace user sees the coverage source and a cheaper option line", async () => {
   const page = await openPage(`${base}/`);
   set(page, "state", "TX"); set(page, "zip", "77002"); set(page, "payer", "marketplace");

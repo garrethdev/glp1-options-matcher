@@ -128,7 +128,8 @@
     var checked = function (name) { return Boolean(f.elements[name] && f.elements[name].checked); };
     var payer = v("payer"), goal = ($("input[name=goal]:checked") || {}).value;
     var p = { state: v("state"), payer: payer, goal: goal, formPref: v("formPref"), drugPref: v("drugPref"),
-      compounded: checked("compounded"), prepayOk: checked("prepayOk"), pregnant: checked("pregnant"), thyroidCancerHistory: checked("thyroidCancerHistory") };
+      compounded: checked("compounded"), prepayOk: checked("prepayOk"), pregnant: checked("pregnant"), thyroidCancerHistory: checked("thyroidCancerHistory"),
+      pancreatitisHistory: checked("pancreatitisHistory"), eatingDisorderHistory: checked("eatingDisorderHistory") };
     if (v("zip")) p.zip = v("zip");
     var employer = payer === "employer_sf" || payer === "employer_fi";
     if ((employer || payer === "fehb") && v("carrier")) p.carrier = v("carrier");
@@ -202,6 +203,15 @@
         el("ul", { class: "notes" }, r.notes.map(function (n) { return el("li", { text: n }); }))
       ]);
       box.appendChild(card);
+      var others = (res.options || []).slice(1);
+      if (others.length) {
+        box.appendChild(el("div", { class: "callout", "data-testid": "other-options" }, [
+          el("strong", { text: "Other services that fit" }),
+          el("ul", {}, others.map(function (o) {
+            return el("li", { text: o.partner.name + ": " + o.drug.brand + " (" + o.drug.form + "), " + money(o.price.monthlyUsd) + " a month after " + money(o.price.firstMonthUsd) + " in month one" });
+          }))
+        ]));
+      }
       cont.hidden = false;
       cont.textContent = "Continue with " + r.partner.name;
     }

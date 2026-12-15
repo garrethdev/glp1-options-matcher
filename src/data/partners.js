@@ -2,6 +2,11 @@
 /* Telehealth partners. Only partners that are shortlisted or candidates, pay MORE than the payout floor,
    and have no FDA warning letter can be recommended (see engine/partners.js).
 
+   Warning letter status for the five recommendable partners was searched on FDA's own warning letter
+   list by brand name on 2026-12-15 (see the fda-warning-letters source). A letter issued under a legal
+   company name that does not mention the brand would be missed, so recheck with each partner's legal
+   name before launch. The excluded partners still rest on third-party trackers.
+
    Every payout and price here is unverified: reported by affiliate networks and third-party pages.
    Affiliate links are placeholders until each program approves the account.
    `prefill` lists query parameters the partner's form is known to accept. None are confirmed yet,
@@ -23,7 +28,7 @@ module.exports = [
   {
     id: "noom-med", name: "Noom Med", status: "shortlist",
     payout: { lowUsd: 160, highUsd: 160, network: "FlexOffers", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: true, acceptedPayers: ["employer_sf", "employer_fi", "marketplace", "fehb", "medicare"],
     statesExcluded: [],
     affiliateUrl: "https://partners.example/noom-med?aff=PLACEHOLDER",
@@ -35,7 +40,7 @@ module.exports = [
   {
     id: "shed", name: "Shed", status: "shortlist",
     payout: { lowUsd: 350, highUsd: 350, network: "Katalys", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/shed?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
@@ -45,7 +50,7 @@ module.exports = [
   {
     id: "yucca", name: "Yucca Health", status: "shortlist",
     payout: { lowUsd: 400, highUsd: 400, network: "Katalys", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/yucca?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
@@ -56,7 +61,7 @@ module.exports = [
   {
     id: "trimrx", name: "TrimRx", status: "shortlist",
     payout: { lowUsd: 100, highUsd: 300, network: "multiple", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/trimrx?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
@@ -66,12 +71,12 @@ module.exports = [
   {
     id: "embody", name: "Embody", status: "candidate",
     payout: { lowUsd: 150, highUsd: 200, network: "Katalys", verified: false },
-    warningLetter: { status: "not_checked", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/embody?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
     checklist: CHECKLIST_TELEHEALTH, rxId: RX_ID, source: "affiliate-listings",
-    notes: "Fifth slot by default. Payout only clears the floor at the high end of its range. FDA warning letter status not checked."
+    notes: "Fifth slot by default. Payout only clears the floor at the high end of its range. No FDA warning letter found under its brand name on 2026-12-15; its legal company name is not confirmed."
   },
   {
     id: "fridays", name: "Fridays", status: "candidate",

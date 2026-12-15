@@ -43,7 +43,7 @@ Take Maria: Arizona, on Medicare, weight loss, 5 ft 10 in, 230 lb.
 
 ### 1. Intake screen
 
-She fills in state, insurance type, goal, height and weight, and optional preferences (pill or injection, a drug, monthly budget, open to compounded, fine paying months upfront). Two safety boxes ask about pregnancy and a personal or family history of medullary thyroid cancer or MEN 2. We ask height and weight, never BMI.
+She fills in state, insurance type, goal, height and weight, and optional preferences (pill or injection, a drug, monthly budget, open to compounded, fine paying months upfront). Four safety boxes ask about pregnancy, a personal or family history of medullary thyroid cancer or MEN 2, pancreatitis, and an eating disorder. We ask height and weight, never BMI.
 
 ### 2. Validate (`src/profile/schema.js`)
 
@@ -65,7 +65,7 @@ Checked before anything else, in this order:
 
 | Condition | Result `status` |
 |---|---|
-| Pregnant, or medullary thyroid cancer or MEN 2 history | `see_doctor` |
+| Pregnant, or a history of medullary thyroid cancer or MEN 2, pancreatitis, or an eating disorder | `see_doctor` |
 | Age under 18 | `under_age` |
 | Weight loss goal and BMI under 27 | `unlikely_to_qualify` |
 
@@ -96,7 +96,7 @@ For Maria, rule `R40` (Medicare GLP-1 Bridge) matches all four drugs: covered on
 A partner can be recommended only if all three hold:
 
 - status is `shortlist` or `candidate` (not `excluded`)
-- no FDA warning letter (`not_checked` is allowed and flagged while `ALLOW_UNCHECKED_WARNING` is true)
+- no FDA warning letter (`not_checked` is left out by default; it is allowed and flagged only while `ALLOW_UNCHECKED_WARNING` is true)
 - payout is **more than** `MIN_PAYOUT_USD` ($150), using the high or low end of the reported range (`PAYOUT_BASIS`)
 
 Payout only decides whether a partner is allowed. It never affects ranking. A randomized test changes payouts at random and checks that the pick never moves.
@@ -237,7 +237,7 @@ The validator (`src/data/validate.js`) refuses to start the service if a row is 
 | `npm test` | Unit, integration, HTTP and randomized tests (fresh seed each run, printed for replay with `TEST_SEED`) |
 | `npm run users` | The 30 sample people in `fixtures/users.js` match their hand-worked answers |
 | `npm run test:e2e` | The real web app in a DOM against the real server, through the mock partner and back, in both modes |
-| `npm run test:mutation` | 32 planted bugs, one at a time; the suite must catch each |
+| `npm run test:mutation` | 39 planted bugs, one at a time; the suite must catch each |
 | `npm run docs:check` | `docs/DATA.md` matches the data |
 
 The randomized tests compare the engine with a second, separate implementation (`test/helpers/reference.js`) on thousands of random profiles and random rule sets. They also check these invariants:

@@ -8,6 +8,7 @@ const { readJsonBody, sendJson } = require("../utils/http");
 const { eligiblePartners } = require("../engine/partners");
 const { runReminders } = require("../handoff/reminders");
 const { createStatic } = require("./static");
+const { profileFromCheckin, checkinMeta } = require("../profile/checkin");
 
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -29,10 +30,13 @@ function createApp({ matcher, handoffs, store, mailer, cfg, logger, webRoot = pa
 
   route("GET", /^\/v1\/meta$/, async () => ({ status: 200, body: {
     payers: C.PAYERS, goals: C.GOALS, formPrefs: C.FORM_PREFS, drugPrefs: C.DRUG_PREFS, states: C.STATES, carriers: CARRIERS,
-    partners: eligiblePartners(matcher.catalog, cfg).map(id => ({ id, name: matcher.catalog.partnerById[id].name }))
+    partners: eligiblePartners(matcher.catalog, cfg).map(id => ({ id, name: matcher.catalog.partnerById[id].name })),
+    checkin: checkinMeta()
   } }));
 
   route("POST", /^\/v1\/match$/, async ({ body }) => ({ status: 200, body: await matcher.match(body) }));
+  /* Same decision, fed with the check-in screens' own answers (bands and plain choices). */
+  route("POST", /^\/v1\/checkin\/match$/, async ({ body }) => ({ status: 200, body: await matcher.match(profileFromCheckin(body)) }));
   route("POST", /^\/v1\/handoffs$/, async ({ body }) => ({ status: 201, body: await handoffs.create(body) }));
   route("GET", /^\/v1\/handoffs\/([A-Za-z0-9_]{3,40})$/, async ({ m }) => ({ status: 200, body: await handoffs.get(m[1]) }));
   route("POST", /^\/v1\/handoffs\/([A-Za-z0-9_]{3,40})\/prescription$/, async ({ m, body }) => ({ status: 200, body: await handoffs.addPrescription(m[1], body && body.rxId) }));

@@ -30,6 +30,8 @@ const FIELDS = {
   incomeUsd: { check: range(0, 10000000) },
   pregnant: { def: false, check: boolean },
   thyroidCancerHistory: { def: false, check: boolean },
+  pancreatitisHistory: { def: false, check: boolean },
+  eatingDisorderHistory: { def: false, check: boolean },
   date: { check: v => isIsoDate(v) ? [v] : "must be YYYY-MM-DD" }
 };
 

@@ -9,6 +9,9 @@ const { evaluateOffers } = require("./offers");
 const { cheaperOptions } = require("./cheaper");
 const { MESSAGES } = require("./messages");
 
+/* How many result cards a response carries: the pick and up to two runners up. */
+const MAX_OPTIONS = 3;
+
 /* The whole decision, as a pure function: same inputs, same answer. No clock unless `date` is
    missing, no network, no globals. An LLM never runs here.
 
@@ -28,17 +31,20 @@ function recommend(input, catalog, opts = {}) {
     coverageNote: opts.coverageNote || null
   };
 
-  if (profile.pregnant || profile.thyroidCancerHistory) return { ...base, status: RESULT_STATUS.SEE_DOCTOR, message: MESSAGES.seeDoctor, recommendation: null };
-  if (profile.age !== undefined && profile.age < 18) return { ...base, status: RESULT_STATUS.UNDER_AGE, message: MESSAGES.underAge, recommendation: null };
+  if (profile.pregnant || profile.thyroidCancerHistory || profile.pancreatitisHistory || profile.eatingDisorderHistory) return { ...base, status: RESULT_STATUS.SEE_DOCTOR, message: MESSAGES.seeDoctor, recommendation: null, options: [] };
+  if (profile.age !== undefined && profile.age < 18) return { ...base, status: RESULT_STATUS.UNDER_AGE, message: MESSAGES.underAge, recommendation: null, options: [] };
 
   const q = qualifyBand(profile);
   const qualify = { band: q.band, message: MESSAGES.qualify[q.band] || "" };
-  if (q.band === QUALIFY.UNLIKELY) return { ...base, status: RESULT_STATUS.UNLIKELY_TO_QUALIFY, message: MESSAGES.unlikely, qualify, recommendation: null };
+  if (q.band === QUALIFY.UNLIKELY) return { ...base, status: RESULT_STATUS.UNLIKELY_TO_QUALIFY, message: MESSAGES.unlikely, qualify, recommendation: null, options: [] };
 
   const coverage = evaluateCoverage(profile, catalog, { extraRules: opts.extraRules, county: opts.county, date });
   const { eligible, excluded } = evaluateOffers(profile, catalog, { coverage, extraRules: opts.extraRules, county: opts.county, date, cfg });
   const top = eligible[0] || null;
-  const recommendation = top ? describe(top, profile, catalog, coverage) : null;
+  /* The pick plus the next cheapest offers, each with everything a result card needs.
+     options[0] is always the same object the `recommendation` field carries. */
+  const options = eligible.slice(0, MAX_OPTIONS).map(c => describe(c, profile, catalog, coverage));
+  const recommendation = options[0] || null;
   const cheaper = cheaperOptions(profile, catalog, { coverage, recommendation, date });
 
   let message = null;
@@ -54,6 +60,7 @@ function recommend(input, catalog, opts = {}) {
     message,
     qualify,
     recommendation,
+    options,
     cheaperOptions: cheaper,
     coverage: coverage.map(c => ({ ...c, brand: catalog.productById[c.product].brand })),
     considered: eligible.map(c => ({ offer: c.offer.id, partner: c.partner.id, monthlyUsd: c.price.monthlyUsd, yearCostUsd: c.price.yearCostUsd, route: c.price.route })),
@@ -92,4 +99,4 @@ function describe(top, profile, catalog, coverage) {
   };
 }
 
-module.exports = { recommend };
+module.exports = { recommend, MAX_OPTIONS };

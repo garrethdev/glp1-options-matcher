@@ -8,6 +8,7 @@ module.exports = [
   { id: "research-chat-2026-12", name: "Research notes from the design chat (Dec 2026): third-party trackers and affiliate network listings", kind: "third_party", checked: "2026-12-11" },
   { id: "affiliate-listings", name: "Affiliate network listings (reported payouts, unverified)", kind: "third_party", checked: "2026-12-11" },
   { id: "partner-pages", name: "Partner marketing and pricing pages as summarized in research (not checkout-verified)", kind: "third_party", checked: "2026-12-11" },
+  { id: "fda-warning-letters", name: "FDA warning letters list on fda.gov, searched by brand name (a letter under another legal name would be missed)", kind: "regulator", checked: "2026-12-15" },
   { id: "fda-warning-trackers", name: "Third-party trackers of FDA warning letters (not FDA's own list)", kind: "third_party", checked: "2026-12-11" },
   { id: "cms-bridge", name: "CMS Medicare GLP-1 Bridge program terms", kind: "regulator", checked: "2026-12-11" },
   { id: "state-medicaid", name: "State Medicaid program notices", kind: "regulator", checked: "2026-12-11" },

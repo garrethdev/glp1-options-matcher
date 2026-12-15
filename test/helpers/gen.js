@@ -26,6 +26,8 @@ function randomProfile(rng) {
   if (rng.bool(0.4)) p.age = rng.int(12, 90);
   if (rng.bool(0.05)) p.pregnant = true;
   if (rng.bool(0.05)) p.thyroidCancerHistory = true;
+  if (rng.bool(0.04)) p.pancreatitisHistory = true;
+  if (rng.bool(0.04)) p.eatingDisorderHistory = true;
   return p;
 }
 

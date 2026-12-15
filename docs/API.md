@@ -13,7 +13,8 @@ There is no auth or rate limiting. Put a gateway in front before exposing it.
 |---|---|---|
 | GET | `/v1/health` | Is the service up, and which store, partner mode and marketplace source it uses |
 | GET | `/v1/meta` | The closed lists a form needs: payers, goals, preferences, states, carriers, recommendable partners |
-| POST | `/v1/match` | Profile in, one recommendation out |
+| POST | `/v1/match` | Profile in, the pick and up to two runners up out |
+| POST | `/v1/checkin/match` | The app's own check-in answers in, the same response out |
 | POST | `/v1/handoffs` | Start a handoff to the recommended partner |
 | GET | `/v1/handoffs/:id` | Read a handoff |
 | GET | `/go/:id` | Redirect to the partner (affiliate link, allowed prefill only) |
@@ -41,9 +42,12 @@ Anything else under `/` is served from `web/`.
   "drugPrefs": ["any", "semaglutide", "tirzepatide", "orforglipron"],
   "states": ["AL", "AK", "..."],
   "carriers": ["caremark", "express_scripts", "optumrx", "kaiser", "bcbsma", "bcbsmi", "uhc", "aetna", "cigna", "fep", "other"],
-  "partners": [{ "id": "noom-med", "name": "Noom Med" }, "..."]
+  "partners": [{ "id": "noom-med", "name": "Noom Med" }, "..."],
+  "checkin": { "age": ["under_18", "18_39", "40_49", "50_59", "60_plus"], "prefer": ["shot", "pill", "none"], "coverage": ["none", "job", "marketplace", "medicare", "medicaid", "tricare", "federal"], "budget": ["under_150", "150_300", "over_300", "not_sure"], "history": ["thyroid_cancer", "pancreatitis", "eating_disorder", "pregnant_or_nursing", "none"] }
 }
 ```
+
+`checkin` lists the answers `POST /v1/checkin/match` accepts, so the app's chips can be built from it.
 
 ## POST /v1/match
 
@@ -73,6 +77,8 @@ Only `state`, `payer` and `goal` are required. Unknown fields are rejected.
 | `incomeUsd` | number | 0 to 10,000,000 | | Sent to the live marketplace API for plan search; no rule uses it |
 | `pregnant` | boolean | | `false` | Stops with `see_doctor` |
 | `thyroidCancerHistory` | boolean | | `false` | Medullary thyroid cancer or MEN 2, personal or family. Stops with `see_doctor` |
+| `pancreatitisHistory` | boolean | | `false` | Stops with `see_doctor` |
+| `eatingDisorderHistory` | boolean | | `false` | Stops with `see_doctor` |
 | `date` | string | `YYYY-MM-DD` | today | Evaluate prices and rules as of this day |
 
 ### Response
@@ -101,6 +107,7 @@ Example request: `{"state":"AZ","payer":"medicare","goal":"weight","heightIn":70
     "notes": ["Price uses the Medicare GLP-1 Bridge copay of $50 for the drug. ...", "..."],
     "handoff": { "checklist": ["Create an account with your email", "..."], "prefillSupported": false, "rxIdExample": "RX-12345" }
   },
+  "options": ["the pick again, then up to two runners up, each in the same shape as recommendation"],
   "cheaperOptions": ["Medicare may cover Foundayo, Wegovy pen, Wegovy pill or Zepbound for about $50 a month at your own pharmacy."],
   "coverage": [{ "product": "foundayo", "brand": "Foundayo", "status": "covered", "channel": "bridge", "copayUsd": 50, "ruleId": "R40", "text": "..." }],
   "considered": [{ "offer": "noom-foundayo", "partner": "noom-med", "monthlyUsd": 149, "yearCostUsd": 1728, "route": "bridge" }],
@@ -124,6 +131,7 @@ Example request: `{"state":"AZ","payer":"medicare","goal":"weight","heightIn":70
 | `recommendation.price.yearCostUsd` | First month + 11 x monthly. The ranking key |
 | `recommendation.price.copayEstimated` | True when a plan route copay is unknown and the $25 estimate was used |
 | `coverage[]` | One row per brand drug for the goal: `covered`, `blocked`, `unknown` (with `hint`) or `no_plan`, and the rule that decided it |
+| `options[]` | The result cards: the pick first, then up to two runners up, cheapest first year cost first. Each has the same shape as `recommendation`. Empty when there is no pick |
 | `considered[]` | Every offer that passed, cheapest first. The first one is the recommendation |
 | `excluded[]` | Every offer that failed, with the first filter it failed |
 | `trace` | Rule ids behind the coverage and the pick, for audit |
@@ -145,6 +153,26 @@ The `excluded[].reason` codes are listed below. [HOW_IT_WORKS.md](HOW_IT_WORKS.m
 | `price_unknown` | Price not published |
 | `over_budget` | Monthly price over `budgetUsd` (the price is included) |
 | `needs_prepay` | Needs several months prepaid and `prepayOk` is false |
+
+## POST /v1/checkin/match
+
+Takes the answers exactly as the app's check-in collects them and returns the same response as `/v1/match`. Unknown answers are rejected by name. The goal is always weight loss.
+
+| Field | Values | Becomes |
+|---|---|---|
+| `state` | State name or two letter code | `state` |
+| `zip` | 5 digits, optional | `zip` |
+| `age` | `under_18`, `18_39`, `40_49`, `50_59`, `60_plus` | An age inside the band. `under_18` stops with `under_age` |
+| `heightFt`, `heightIn` | 4 to 7, 0 to 11 | `heightIn` |
+| `weightLb` | 80 to 600 | `weightLb` |
+| `prefer` | `shot`, `pill`, `none` | `formPref` |
+| `compounded` | boolean | `compounded` |
+| `coverage` | `none`, `job`, `marketplace`, `medicare`, `medicaid`, `tricare`, `federal` | `payer`. Left out means no insurance |
+| `budget` | `under_150`, `150_300`, `over_300`, `not_sure` | `budgetUsd` of 150 or 300, or no cap |
+| `prepayOk` | boolean | `prepayOk` |
+| `history` | List of `thyroid_cancer`, `pancreatitis`, `eating_disorder`, `pregnant_or_nursing`, or `none` | The four safety fields. Any one stops with `see_doctor` |
+
+Example: `{"state":"Ohio","age":"40_49","heightFt":5,"heightIn":5,"weightLb":182,"prefer":"shot","compounded":true,"budget":"150_300","history":["none"]}` returns three cards, the first at $79 a month.
 
 ## POST /v1/handoffs
 
