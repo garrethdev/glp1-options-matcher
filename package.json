@@ -18,9 +18,13 @@
     "test:db": "bash scripts/db-test.sh",
     "test:all": "npm test && npm run test:e2e && npm run test:mutation",
     "docs": "node scripts/gen-docs.js",
-    "docs:check": "node scripts/gen-docs.js --check"
+    "docs:check": "node scripts/gen-docs.js --check",
+    "test:app-db": "bash scripts/app-db-test.sh"
   },
   "devDependencies": {
     "jsdom": "^26.1.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }

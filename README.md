@@ -2,7 +2,7 @@
 
 A person answers a few questions once (state, insurance, goal, height and weight, preferences). The service recommends **one** telehealth partner and returns the **drug**, the **monthly price**, the **first month**, and the **upfront fee**. It then guides the handoff: a "what to expect" checklist, their answers ready to copy, the partner opened in a new tab on our affiliate link, and a screen to paste the prescription or order ID when the partner emails it. A reminder email covers anyone who does not come back.
 
-Plain Node, no runtime dependencies. An LLM never decides anything here: eligibility is deterministic rule rows.
+Plain Node. The engine and the demo have no runtime dependency; the optional health data store adds one, the Postgres client `pg`, loaded only when `DATABASE_URL` is set. An LLM never decides anything here: eligibility is deterministic rule rows.
 
 ## Docs
 
@@ -10,7 +10,8 @@ Plain Node, no runtime dependencies. An LLM never decides anything here: eligibi
 - [docs/API.md](docs/API.md): every endpoint, field, response and error code
 - [docs/CONFIG.md](docs/CONFIG.md): every environment variable, and a going live checklist
 - [docs/DATA.md](docs/DATA.md): products, partners, offers, rules and sources, generated from the code with `npm run docs`
-- [docs/DATABASE.md](docs/DATABASE.md): the health data store for a Supabase project (schema, access rules, consent, audit, retention), with tests. Not wired into the app yet
+- [docs/DATABASE.md](docs/DATABASE.md): the health data store for a Supabase project (schema, access rules, consent, audit, retention), with tests
+- [docs/STORED_DATA.md](docs/STORED_DATA.md): sessions, consent, saved answers, email sign in and privacy rights on top of that store. Off until `DATABASE_URL` is set
 - [SAMPLE_USERS.md](SAMPLE_USERS.md): 30 sample people and what each one gets
 
 Every code file opens with a comment saying what it does.
@@ -18,12 +19,12 @@ Every code file opens with a comment saying what it does.
 ## Run it
 
 ```bash
-npm install          # dev only: jsdom for the browser flow tests
+npm install          # pg for the optional store, jsdom for the browser flow tests
 npm start            # http://127.0.0.1:8080
 npm run users        # prints the sample users table, checked against hand-worked answers
 npm test             # unit, integration, HTTP and randomized tests (fresh seed each run)
 npm run test:e2e     # the web app in a DOM, against the real server, through the mock partner and back
-npm run test:mutation  # plants 39 bugs one at a time; the suite must catch every one
+npm run test:mutation  # plants 50 bugs one at a time; the suite must catch every one
 npm run docs         # regenerate docs/DATA.md after changing anything in src/data
 ```
 
@@ -87,8 +88,8 @@ src/
 web/           index.html app.js styles.css mock-partner.html mock-partner.js vendor/ (generated)
 fixtures/users.js   30 sample users with hand-worked answers
 bin/match.js        CLI
-scripts/            build-web.js (dependency free bundler), mutation.js, gen-docs.js, db-test.sh
-supabase/           migrations, tests and rollback for the health data store (not wired in yet)
+scripts/            build-web.js (dependency free bundler), mutation.js, gen-docs.js, db-test.sh, app-db-test.sh
+supabase/           migrations, tests and rollback for the health data store
 docs/               how it works, API, config, data reference, health data store
 test/               unit, integration, property (randomized), e2e
 ```
@@ -97,9 +98,10 @@ test/               unit, integration, property (randomized), e2e
 
 - **Examples**: 30 sample users across every payer type, worked out by hand from the data tables.
 - **Randomized** (fresh seed every run, printed for replay with `TEST_SEED`): engine vs an independent reference implementation on real and randomly generated rule sets; invariants on every recommendation; payout never changes the ranking; row order never changes the answer; a rule for another state changes nothing; fuzzed profiles and HTTP bodies only ever give validation errors, never a 500.
-- **Mutation**: 39 planted bugs, each must fail the suite.
+- **Mutation**: 50 planted bugs, each must fail the suite.
 - **End to end**: the real web app in jsdom against the real server, server mode and in-browser mode, through the mock partner and back with the prescription ID.
-- **Database** (`npm run test:db`, needs a local Postgres): the health data store migrations applied to a throwaway database, then 176 checks on access rules, consent gates, the audit trail, retention and erasure. See [docs/DATABASE.md](docs/DATABASE.md).
+- **Database** (`npm run test:db`, needs a local Postgres): the health data store migrations applied to a throwaway database, then 192 checks on access rules, consent gates, the audit trail, retention and erasure. See [docs/DATABASE.md](docs/DATABASE.md).
+- **App on the database** (`npm run test:app-db`, needs a local Postgres): the real server against a throwaway database with the real migrations, through every stored data call. See [docs/STORED_DATA.md](docs/STORED_DATA.md).
 
 ## Not verified yet
 
@@ -109,6 +111,7 @@ test/               unit, integration, property (randomized), e2e
 - Plan copays are not known; a covered plan route ranks on a $25 estimate and says so.
 - People on Medicare, Medicaid and TRICARE are allowed to pay cash at a partner. That needs confirming per program.
 - Diabetes users get no partner pick (no partner offer in the table treats type 2 diabetes); they see their coverage instead.
-- No auth or rate limiting on the API. Put a gateway in front before exposing it.
+- Rate limits are in memory and per process, and the match itself needs no sign in. Keep a gateway in front before exposing it.
+- The stored data routes have had no legal or security review, and the consent texts are not written.
 
 House style for anything a user reads: no ampersands, no em dashes. A test enforces it.

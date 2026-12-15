@@ -7,7 +7,11 @@ Base URL in development: `http://127.0.0.1:8080`. Every body in and out is JSON.
 - `X-Frame-Options: DENY`
 - a strict `Content-Security-Policy`
 
-There is no auth or rate limiting. Put a gateway in front before exposing it.
+The routes on this page need no sign in. Rate limiting is off unless `RATE_LIMIT_PER_MINUTE` is set, so keep a gateway in front before exposing it.
+
+Routes that keep a person's data (sessions, consent, saved answers, email, export and delete) are in [STORED_DATA.md](STORED_DATA.md). They are off until `DATABASE_URL` is set, and they change how handoffs work.
+
+Every answer carries an `X-Request-Id` header. Browsers on another origin are only served when that origin is in `ALLOWED_ORIGINS`.
 
 | Method | Path | What it does |
 |---|---|---|

@@ -237,7 +237,7 @@ The validator (`src/data/validate.js`) refuses to start the service if a row is 
 | `npm test` | Unit, integration, HTTP and randomized tests (fresh seed each run, printed for replay with `TEST_SEED`) |
 | `npm run users` | The 30 sample people in `fixtures/users.js` match their hand-worked answers |
 | `npm run test:e2e` | The real web app in a DOM against the real server, through the mock partner and back, in both modes |
-| `npm run test:mutation` | 39 planted bugs, one at a time; the suite must catch each |
+| `npm run test:mutation` | 50 planted bugs, one at a time; the suite must catch each |
 | `npm run docs:check` | `docs/DATA.md` matches the data |
 
 The randomized tests compare the engine with a second, separate implementation (`test/helpers/reference.js`) on thousands of random profiles and random rule sets. They also check these invariants:

@@ -47,6 +47,27 @@ Everything is optional: the demo runs with no environment at all. Copy `.env.exa
 | `TEST_SEED` | random | Replay a randomized test run. Every run prints its seed |
 | `TEST_CASES` | `400` | Profiles per randomized test. `npm run test:random` uses 3000 |
 
+## Health data store
+
+Off until `DATABASE_URL` is set. Every variable, the calls it switches on and the limits are in [STORED_DATA.md](STORED_DATA.md).
+
+| Variable | Default | What it does |
+|---|---|---|
+| `DATABASE_URL` | empty | Postgres URL for role `matcher_api`. Setting it switches the store on and makes the three secrets below required |
+| `JOBS_DATABASE_URL` | empty | Postgres URL for role `matcher_jobs`: reminders and the retention purge |
+| `DATABASE_SSL` | `true` | Verify the database certificate. `false` only for a database on the same machine |
+| `DATABASE_CA_CERT` | empty | CA certificate as PEM text or a file path |
+| `HEALTH_DATA_KEY`, `HEALTH_DATA_KEY_ID` | empty | The encryption key (32 bytes, hex or base64) and its short id |
+| `HEALTH_DATA_OLD_KEYS` | empty | `id:key` pairs that may still decrypt older rows |
+| `SESSION_SECRET` | empty | Signs session tokens and email codes. At least 32 characters |
+| `SESSION_TTL_HOURS` | `720` | How long a session token lasts |
+| `EMAIL_CODE_TTL_MINUTES` | `15` | How long an email code works |
+| `ALLOWED_ORIGINS` | empty | Browser origins allowed to call the API from another host, comma separated |
+| `TRUST_PROXY` | `false` | Read the caller address from `X-Forwarded-For`. Only behind your own proxy |
+| `RATE_LIMIT_PER_MINUTE` | `0`, or `120` with the store on | Requests per caller address per minute on API routes. `0` is off |
+| `SESSIONS_PER_HOUR` | `60` | New sessions per caller address |
+| `SENSITIVE_PER_WINDOW` | `10` | Email codes asked for or checked per caller address per 15 minutes |
+
 ## Going live checklist
 
 These are the settings and data to change before real users:
@@ -56,4 +77,5 @@ These are the settings and data to change before real users:
 3. Verify each payout and price at the partner's checkout, and set `verified` on those rows.
 4. Confirm each listed partner's legal company name and search FDA's warning letter list for it. The 2026-12-15 check was by brand name only. Keep `ALLOW_UNCHECKED_WARNING=false`.
 5. Set `PARTNER_MODE=live`, `PUBLIC_BASE_URL`, `DATA_DIR`, `MAIL_WEBHOOK_URL`, `ADMIN_TOKEN` and `MARKETPLACE_API_KEY`.
-6. Put an API gateway with auth and rate limits in front.
+6. Put an API gateway with rate limits in front. The in app limits are per process.
+7. To keep answers: follow "Switch it on" in [STORED_DATA.md](STORED_DATA.md).

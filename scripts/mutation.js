@@ -47,7 +47,18 @@ const MUTANTS = [
   ["src/server/static.js", "if (!file.startsWith(base + path.sep)) return false;", "", "path traversal"],
   ["src/utils/http.js", "if (size > maxBytes) { tooBig = true; chunks.length = 0; return; }", "", "no body limit"],
   ["src/server/app.js", "if (req.method === \"POST\" && (body === null ||", "if (false && (body === null ||", "non-object bodies reach handlers"],
-  ["src/engine/cheaper.js", "else if (Number(key) < recMonthly)", "else if (Number(key) > recMonthly)", "cheaper option comparison flipped"]
+  ["src/engine/cheaper.js", "else if (Number(key) < recMonthly)", "else if (Number(key) > recMonthly)", "cheaper option comparison flipped"],
+  ["src/security/envelope.js", "const aad = subjectId => Buffer.from(String(subjectId).toLowerCase(), \"utf8\");", "const aad = () => Buffer.from(\"x\", \"utf8\");", "ciphertext not bound to its subject"],
+  ["src/security/tokens.js", "const want = mac(purpose, body);", "const want = mac(\"session\", body);", "a session token passes as an email challenge"],
+  ["src/security/tokens.js", "if (payload.exp * 1000 <= clock().getTime()) return null;", "", "tokens never expire"],
+  ["src/security/ratelimit.js", "if (entry.count <= limit) return", "if (entry.count <= limit + 1) return", "rate limit lets one more through"],
+  ["src/server/app.js", "if (!allowedOrigins.has(origin)) return \"refused\";", "", "any origin may call the API from a browser"],
+  ["src/server/app.js", "if (cfg.trustProxy) {", "if (true) {", "forwarded address trusted without a proxy"],
+  ["src/handoff/dbService.js", "if (!row.rx_id_ciphertext || !subject || subject !== row.subject_id) return null;", "if (!row.rx_id_ciphertext) return null;", "prescription ID shown to anyone with the handoff id"],
+  ["src/handoff/dbService.js", "if (!r.shares_health) for (const name of healthParamNames(partner)) delete passed[name];", "", "health answers passed on without consent to share"],
+  ["src/health/service.js", "if (!p || p.sub !== subject || typeof code !== \"string\") throw wrong();", "if (!p || typeof code !== \"string\") throw wrong();", "an email code works from another session"],
+  ["src/health/service.js", "if (used >= MAX_CODE_TRIES) throw", "if (false) throw", "unlimited tries at an email code"],
+  ["src/jobs/dbJobs.js", "if (result.via === \"memory\") {", "if (false) {", "reminder marked sent when the mail went nowhere"]
 ];
 
 
