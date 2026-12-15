@@ -2,7 +2,7 @@
 
 The database layer for the day the matcher keeps a person's answers on a server. It is a set of Postgres migrations for a Supabase project, with tests that run against a throwaway database.
 
-**Status: not wired in.** The app still keeps handoffs in a file or in memory (`src/handoff/store.js`) and stores no health answers server side. Nothing here changes how the app runs today. Applying the migrations to a real project and pointing the app at it are separate steps, listed at the end.
+**Status: wired in, off by default.** The app uses this store only when `DATABASE_URL` is set ([STORED_DATA.md](STORED_DATA.md)). Without it the app keeps handoffs in a file or in memory and stores no health answers. Applying the migrations to a real project and pointing the app at it are separate steps, listed at the end.
 
 Related docs:
 
@@ -30,7 +30,7 @@ The retention numbers are defaults chosen for the first version. They are settin
 
 ```
 supabase/
-  migrations/     six files, applied in order
+  migrations/     seven files, applied in order
   tests/          psql scripts with asserts, one topic per file
   tests/support/  test only helpers and a bootstrap that mimics Supabase roles
   rollback/       backs everything out (test databases, or before real data exists)
@@ -78,7 +78,7 @@ bytes 13..n   AES-256-GCM ciphertext of the UTF-8 JSON value
 last 16       GCM tag
 ```
 
-Use the subject id as additional authenticated data so a row copied to another subject fails to decrypt. Node's built in `crypto` does all of this, so the app keeps its zero dependency rule for encryption.
+Use the subject id as additional authenticated data so a row copied to another subject fails to decrypt. Node's built in `crypto` does all of this, so encryption adds no dependency (`src/security/envelope.js`).
 
 ## What the app calls
 
@@ -98,6 +98,8 @@ The app server connects as `matcher_api` and calls only these. Every function ru
 | `api.get_handoff(id)`, `api.mark_handoff_opened(id)`, `api.add_prescription(id, ciphertext, key_id)` | The handoff lifecycle |
 | `api.erase_subject(subject, reason)`, `api.export_subject(subject)` | Deletion and access requests |
 | `api.open_privacy_request(kind, subject)`, `api.close_privacy_request(id, status, handled_by)` | Request tracking |
+| `api.consent_status(subject)` | Policy versions in force, what is active for the subject, and whether an email is on file |
+| `api.list_handoffs(subject)` | The subject's own handoffs that have not expired, each logged as a read |
 
 The job runner connects as `matcher_jobs`: `jobs.due_reminders(limit)`, `jobs.mark_reminded(id, via)`, `jobs.purge_expired()`.
 
@@ -124,6 +126,7 @@ What the tests cover:
 - `05_retention.sql`: the purge, on backdated rows
 - `06_rights.sql`: identity rules, export, erasure, request tracking
 - `07_handoffs.sql`: the handoff lifecycle and the reminder job
+- `08_app_reads.sql`: consent status and a subject's own handoffs
 
 ## Apply to a real project
 
@@ -134,7 +137,7 @@ Do these in order. The first group is host settings that no migration can set.
 3. Turn on Point in Time Recovery so backups can be restored to any minute, and note the restore steps where the team can find them.
 4. Leave the seven schemas out of the Data API's exposed schemas. Do not add any of these tables to a Realtime publication.
 5. If a signed business associate agreement with the host is needed, that is a plan level step with the host and comes before any real data.
-6. Apply the six migrations in order (`supabase db push`, or paste them in the SQL editor in order).
+6. Apply the seven migrations in order (`supabase db push`, or paste them in the SQL editor in order).
 7. Read the notices. Parts 3 and 6 say whether `pgaudit` and the daily `pg_cron` purge were set up. If the purge was not scheduled, call `select jobs.purge_expired();` once a day from the job runner.
 8. Run `supabase/tests/01_posture.sql` against the project. It must print only `ok` lines.
 9. Give `matcher_api` and `matcher_jobs` a login and a password, and store both in the secret manager:
@@ -154,7 +157,6 @@ The security advisor will list most tables as "RLS enabled, no policy". That is 
 
 ## Not done here
 
-- **Wiring the app.** A store that talks to these functions, the encryption helper, and sign in. That step adds a Postgres client to the server, which is the first runtime dependency.
-- **Rate limits and auth at the edge.** Still item 6 of the going live checklist in [CONFIG.md](CONFIG.md).
+- **Rate limits at the edge.** The app has its own per process limits ([STORED_DATA.md](STORED_DATA.md)). An edge limit is still item 6 of the going live checklist in [CONFIG.md](CONFIG.md).
 - **Policy text.** The consent wording and privacy policy are written and reviewed outside this repo. Only their hashes are stored.
 - **Later migrations must keep the lock.** A new function is executable by everyone until it is revoked. End every later migration that adds one with the revoke and grant lines from part 5. The posture test fails if one is missed.

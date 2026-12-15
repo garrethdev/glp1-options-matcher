@@ -8,7 +8,7 @@ const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
 /* The handoff lifecycle: started -> opened -> completed (prescription ID added). */
 function createHandoffService({ store, catalog, mode = "mock", baseUrl = "", clock = () => new Date() }) {
-  async function create(input) {
+  async function create(input, _ctx) {
     const { offerId, email, remindConsent } = input && typeof input === "object" ? input : {};
     const errors = [];
     const offer = typeof offerId === "string" ? catalog.offerById[offerId] : null;

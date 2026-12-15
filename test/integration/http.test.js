@@ -116,3 +116,65 @@ test("fuzzed request bodies only ever get 200, 400 or 413, never 500", async () 
     await r.arrayBuffer();
   }
 });
+
+test("the stored data routes say so plainly when the server runs without the health data store", async () => {
+  for (const [method, p] of [["POST", "/v1/session"], ["GET", "/v1/me"], ["GET", "/v1/consent"], ["POST", "/v1/consent"], ["GET", "/v1/me/export"], ["DELETE", "/v1/me"], ["POST", "/v1/email/start"], ["POST", "/v1/me/match"]]) {
+    const res = await fetch(base + p, { method, headers: { "Content-Type": "application/json", Authorization: "Bearer anything" }, body: method === "POST" ? "{}" : undefined });
+    assert.equal(res.status, 501, `${method} ${p}`);
+    assert.equal((await res.json()).error.code, "not_configured");
+  }
+});
+
+test("every answer carries a request id", async () => {
+  const a = await fetch(base + "/v1/health"), b = await fetch(base + "/v1/nope");
+  assert.match(a.headers.get("x-request-id"), /^[0-9a-f-]{36}$/);
+  assert.notEqual(a.headers.get("x-request-id"), b.headers.get("x-request-id"));
+});
+
+test("cross site calls: only listed origins get an answer a browser will accept", async () => {
+  const s = buildService({ env: { ALLOWED_ORIGINS: "https://app.example.com, https://www.example.com/" }, overrides: { port: 0 }, logger: silentLogger });
+  await new Promise(r => s.server.listen(0, "127.0.0.1", r));
+  const b = `http://127.0.0.1:${s.server.address().port}`;
+  try {
+    const pre = await fetch(b + "/v1/match", { method: "OPTIONS", headers: { Origin: "https://app.example.com", "Access-Control-Request-Method": "POST" } });
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get("access-control-allow-origin"), "https://app.example.com");
+    assert.match(pre.headers.get("access-control-allow-headers"), /authorization/);
+    assert.match(pre.headers.get("access-control-allow-methods"), /DELETE/);
+    const ok = await fetch(b + "/v1/health", { headers: { Origin: "https://www.example.com" } });
+    assert.equal(ok.headers.get("access-control-allow-origin"), "https://www.example.com");
+    assert.equal(ok.headers.get("vary"), "Origin");
+    const other = await fetch(b + "/v1/health", { headers: { Origin: "https://evil.example.net" } });
+    assert.equal(other.headers.get("access-control-allow-origin"), null);
+    const near = await fetch(b + "/v1/health", { headers: { Origin: "https://app.example.com.evil.net" } });
+    assert.equal(near.headers.get("access-control-allow-origin"), null);
+    assert.equal((await fetch(b + "/v1/match", { method: "OPTIONS", headers: { Origin: "https://evil.example.net" } })).status, 403);
+    const none = await fetch(b + "/v1/health");
+    assert.equal(none.status, 200);
+    assert.equal(none.headers.get("access-control-allow-origin"), null);
+  } finally { await s.close(); }
+  const closed = await fetch(base + "/v1/health", { headers: { Origin: "https://app.example.com" } });
+  assert.equal(closed.headers.get("access-control-allow-origin"), null, "no list, no cross site access");
+});
+
+test("rate limit: per caller, with a Retry-After, and the proxy header is trusted only when told to", async () => {
+  const s = buildService({ env: { RATE_LIMIT_PER_MINUTE: "3" }, overrides: { port: 0 }, logger: silentLogger });
+  await new Promise(r => s.server.listen(0, "127.0.0.1", r));
+  const b = `http://127.0.0.1:${s.server.address().port}`;
+  try {
+    const hit = h => fetch(b + "/v1/health", { headers: h });
+    assert.deepEqual([(await hit()).status, (await hit()).status, (await hit()).status], [200, 200, 200]);
+    const blocked = await hit({ "X-Forwarded-For": "203.0.113.9" });
+    assert.equal(blocked.status, 429, "a forged forwarded address does not get a fresh allowance");
+    assert.ok(Number(blocked.headers.get("retry-after")) >= 1);
+    assert.equal((await blocked.json()).error.code, "rate_limited");
+    assert.equal((await fetch(b + "/")).status, 200, "the static page is not counted");
+  } finally { await s.close(); }
+  const p = buildService({ env: { RATE_LIMIT_PER_MINUTE: "1", TRUST_PROXY: "true" }, overrides: { port: 0 }, logger: silentLogger });
+  await new Promise(r => p.server.listen(0, "127.0.0.1", r));
+  const pb = `http://127.0.0.1:${p.server.address().port}`;
+  try {
+    const from = ip => fetch(pb + "/v1/health", { headers: { "X-Forwarded-For": `${ip}, 10.0.0.1` } });
+    assert.deepEqual([(await from("203.0.113.1")).status, (await from("203.0.113.2")).status, (await from("203.0.113.1")).status], [200, 200, 429]);
+  } finally { await p.close(); }
+});
