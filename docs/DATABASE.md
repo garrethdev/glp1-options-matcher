@@ -137,8 +137,8 @@ Do these in order. The first group is host settings that no migration can set.
 3. Turn on Point in Time Recovery so backups can be restored to any minute, and note the restore steps where the team can find them.
 4. Leave the seven schemas out of the Data API's exposed schemas. Do not add any of these tables to a Realtime publication.
 5. If a signed business associate agreement with the host is needed, that is a plan level step with the host and comes before any real data.
-6. Apply the seven migrations in order (`supabase db push`, or paste them in the SQL editor in order).
-7. Read the notices. Parts 3 and 6 say whether `pgaudit` and the daily `pg_cron` purge were set up. If the purge was not scheduled, call `select jobs.purge_expired();` once a day from the job runner.
+6. Apply the eight migrations in order (`supabase db push`, or paste them in the SQL editor in order).
+7. Read the notices. Parts 3 and 6 say whether `pgaudit` and the daily `pg_cron` purge were set up. Part 8 moves `pgaudit` out of the `public` schema on Supabase, so the security advisor should not list it. If the purge was not scheduled, call `select jobs.purge_expired();` once a day from the job runner.
 8. Run `supabase/tests/01_posture.sql` against the project. It must print only `ok` lines.
 9. Give `matcher_api` and `matcher_jobs` a login and a password, and store both in the secret manager:
 
