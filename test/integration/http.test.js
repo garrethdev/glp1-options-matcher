@@ -177,4 +177,16 @@ test("rate limit: per caller, with a Retry-After, and the proxy header is truste
     const from = ip => fetch(pb + "/v1/health", { headers: { "X-Forwarded-For": `${ip}, 10.0.0.1` } });
     assert.deepEqual([(await from("203.0.113.1")).status, (await from("203.0.113.2")).status, (await from("203.0.113.1")).status], [200, 200, 429]);
   } finally { await p.close(); }
+  // With a hop count the address comes from the right, so a caller cannot forge a fresh one.
+  const h = buildService({ env: { RATE_LIMIT_PER_MINUTE: "1", TRUST_PROXY: "true", TRUSTED_PROXY_HOPS: "2" }, overrides: { port: 0 }, logger: silentLogger });
+  await new Promise(r => h.server.listen(0, "127.0.0.1", r));
+  const hb = `http://127.0.0.1:${h.server.address().port}`;
+  try {
+    const via = (forged, real) => fetch(hb + "/v1/health", { headers: { "X-Forwarded-For": `${forged}, ${real}, 10.0.0.1` } });
+    assert.deepEqual([(await via("198.51.100.1", "203.0.113.9")).status, (await via("198.51.100.2", "203.0.113.9")).status], [200, 429],
+      "a forged first address does not get a fresh allowance");
+    assert.equal((await via("198.51.100.1", "203.0.113.10")).status, 200, "another real caller has its own allowance");
+    const short = await fetch(hb + "/v1/health", { headers: { "X-Forwarded-For": "203.0.113.77" } });
+    assert.ok([200, 429].includes(short.status), "a header shorter than the hop count falls back to the socket address");
+  } finally { await h.close(); }
 });

@@ -506,6 +506,7 @@ const DEFAULTS = Object.freeze({
   emailCodeTtlMinutes: 15,
   allowedOrigins: Object.freeze([]), // browser origins allowed to call the API from another site
   trustProxy: false,          // read the caller's address from X-Forwarded-For (only behind your own proxy)
+  trustedProxyHops: 0,        // with trustProxy: how many proxies sit in front. 0 takes the first address in the header
   rateLimitPerMinute: 0,      // per address, all API routes. 0 is off; defaults to 120 when the store is on
   sensitivePerWindow: 10,     // per address: email codes and code checks
   sensitiveWindowMs: 15 * 60 * 1000,
@@ -548,6 +549,7 @@ function loadConfig(env = process.env, overrides = {}) {
     emailCodeTtlMinutes: num(env.EMAIL_CODE_TTL_MINUTES, DEFAULTS.emailCodeTtlMinutes),
     allowedOrigins: Object.freeze(String(env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim().replace(/\/$/, "")).filter(Boolean)),
     trustProxy: bool(env.TRUST_PROXY, DEFAULTS.trustProxy),
+    trustedProxyHops: Math.max(0, Math.floor(num(env.TRUSTED_PROXY_HOPS, DEFAULTS.trustedProxyHops))),
     rateLimitPerMinute: num(env.RATE_LIMIT_PER_MINUTE, env.DATABASE_URL ? 120 : DEFAULTS.rateLimitPerMinute),
     sensitivePerWindow: num(env.SENSITIVE_PER_WINDOW, DEFAULTS.sensitivePerWindow),
     sensitiveWindowMs: num(env.SENSITIVE_WINDOW_MS, DEFAULTS.sensitiveWindowMs),

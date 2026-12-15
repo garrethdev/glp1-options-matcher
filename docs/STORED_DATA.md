@@ -84,6 +84,7 @@ Counted per caller address, in the memory of one server process.
 | `SESSIONS_PER_HOUR` | `60` | `POST /v1/session` |
 | `SENSITIVE_PER_WINDOW` | `10` per 15 minutes | Asking for a code, and checking one. Codes to one address are capped at half of this |
 | `TRUST_PROXY` | `false` | Set `true` only behind your own proxy, so the caller address is read from `X-Forwarded-For` |
+| `TRUSTED_PROXY_HOPS` | `0` | How many proxies sit in front. Set it on a real host so the limits cannot be dodged with a forged header. See [DEPLOY.md](DEPLOY.md) |
 
 A code is 6 digits, works for 15 minutes, allows 5 wrong tries, and works once.
 

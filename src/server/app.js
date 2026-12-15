@@ -131,7 +131,11 @@ function createApp({ matcher, handoffs, store, mailer, cfg, logger, health = nul
 
   function clientIp(req) {
     if (cfg.trustProxy) {
-      const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+      // Each proxy appends the address it saw, so only the last entries can be trusted. With a
+      // hop count, take the entry that many from the right: the one written by the outermost
+      // proxy we run behind. Without one, take the first, which a caller can forge.
+      const list = String(req.headers["x-forwarded-for"] || "").split(",").map(s => s.trim()).filter(Boolean);
+      const fwd = cfg.trustedProxyHops > 0 ? list[list.length - cfg.trustedProxyHops] : list[0];
       if (fwd) return fwd.slice(0, 64);
     }
     return req.socket.remoteAddress || "unknown";

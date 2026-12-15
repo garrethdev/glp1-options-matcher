@@ -54,6 +54,7 @@ const MUTANTS = [
   ["src/security/ratelimit.js", "if (entry.count <= limit) return", "if (entry.count <= limit + 1) return", "rate limit lets one more through"],
   ["src/server/app.js", "if (!allowedOrigins.has(origin)) return \"refused\";", "", "any origin may call the API from a browser"],
   ["src/server/app.js", "if (cfg.trustProxy) {", "if (true) {", "forwarded address trusted without a proxy"],
+  ["src/server/app.js", "list[list.length - cfg.trustedProxyHops] : list[0]", "list[0] : list[0]", "proxy hop count ignored, so a forged address is trusted"],
   ["src/handoff/dbService.js", "if (!row.rx_id_ciphertext || !subject || subject !== row.subject_id) return null;", "if (!row.rx_id_ciphertext) return null;", "prescription ID shown to anyone with the handoff id"],
   ["src/handoff/dbService.js", "if (!r.shares_health) for (const name of healthParamNames(partner)) delete passed[name];", "", "health answers passed on without consent to share"],
   ["src/health/service.js", "if (!p || p.sub !== subject || typeof code !== \"string\") throw wrong();", "if (!p || typeof code !== \"string\") throw wrong();", "an email code works from another session"],
