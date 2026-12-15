@@ -10,6 +10,7 @@ Plain Node, no runtime dependencies. An LLM never decides anything here: eligibi
 - [docs/API.md](docs/API.md): every endpoint, field, response and error code
 - [docs/CONFIG.md](docs/CONFIG.md): every environment variable, and a going live checklist
 - [docs/DATA.md](docs/DATA.md): products, partners, offers, rules and sources, generated from the code with `npm run docs`
+- [docs/DATABASE.md](docs/DATABASE.md): the health data store for a Supabase project (schema, access rules, consent, audit, retention), with tests. Not wired into the app yet
 - [SAMPLE_USERS.md](SAMPLE_USERS.md): 30 sample people and what each one gets
 
 Every code file opens with a comment saying what it does.
@@ -86,8 +87,9 @@ src/
 web/           index.html app.js styles.css mock-partner.html mock-partner.js vendor/ (generated)
 fixtures/users.js   30 sample users with hand-worked answers
 bin/match.js        CLI
-scripts/            build-web.js (dependency free bundler), mutation.js, gen-docs.js
-docs/               how it works, API, config, data reference
+scripts/            build-web.js (dependency free bundler), mutation.js, gen-docs.js, db-test.sh
+supabase/           migrations, tests and rollback for the health data store (not wired in yet)
+docs/               how it works, API, config, data reference, health data store
 test/               unit, integration, property (randomized), e2e
 ```
 
@@ -97,6 +99,7 @@ test/               unit, integration, property (randomized), e2e
 - **Randomized** (fresh seed every run, printed for replay with `TEST_SEED`): engine vs an independent reference implementation on real and randomly generated rule sets; invariants on every recommendation; payout never changes the ranking; row order never changes the answer; a rule for another state changes nothing; fuzzed profiles and HTTP bodies only ever give validation errors, never a 500.
 - **Mutation**: 32 planted bugs, each must fail the suite.
 - **End to end**: the real web app in jsdom against the real server, server mode and in-browser mode, through the mock partner and back with the prescription ID.
+- **Database** (`npm run test:db`, needs a local Postgres): the health data store migrations applied to a throwaway database, then 176 checks on access rules, consent gates, the audit trail, retention and erasure. See [docs/DATABASE.md](docs/DATABASE.md).
 
 ## Not verified yet
 
