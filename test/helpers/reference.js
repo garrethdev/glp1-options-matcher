@@ -50,6 +50,7 @@ function refCoverage(p, catalog, extra, county, date) {
 
 function refRecommend(p, catalog, { extra = [], county, date, cfg }) {
   if (p.pregnant || p.thyroidCancerHistory) return { status: "see_doctor" };
+  if (p.pancreatitisHistory || p.eatingDisorderHistory) return { status: "see_doctor" };
   if (p.age !== undefined && p.age < 18) return { status: "under_age" };
   if (p.goal === "weight" && p.heightIn && p.weightLb) {
     const bmi = Math.round(p.weightLb * 703 / (p.heightIn * p.heightIn) * 100) / 100;
@@ -92,7 +93,7 @@ function refRecommend(p, catalog, { extra = [], county, date, cfg }) {
   }
   cands.sort((a, b) => a.year - b.year || (a.partner < b.partner ? -1 : a.partner > b.partner ? 1 : 0) || (a.offer < b.offer ? -1 : a.offer > b.offer ? 1 : 0));
   if (!cands.length) return { status: "no_match", coverage: cov };
-  return { status: "recommended", ...cands[0], coverage: cov };
+  return { status: "recommended", ...cands[0], coverage: cov, top: cands.slice(0, 3).map(c => c.offer) };
 }
 
 module.exports = { refRecommend, refCoverage };

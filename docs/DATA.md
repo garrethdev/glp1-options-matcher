@@ -28,7 +28,7 @@ A partner can be recommended only when its status is shortlist or candidate, it 
 | shed | Shed | shortlist | $350 | $350 | none_found | no | none | none | none |
 | yucca | Yucca Health | shortlist | $400 | $400 | none_found | no | none | none | none |
 | trimrx | TrimRx | shortlist | $100 | $300 | none_found | no | none | none | none |
-| embody | Embody | candidate | $150 | $200 | not_checked | no | none | none | none |
+| embody | Embody | candidate | $150 | $200 | none_found | no | none | none | none |
 | fridays | Fridays | candidate | $160 | $400 | letter | no | none | none | none |
 | skinnyrx | SkinnyRx | excluded | $500 | $500 | letter | no | none | none | none |
 | medvi | MEDVi | excluded | $228 | $228 | letter | no | none | MS, ND | none |
@@ -39,7 +39,7 @@ A partner can be recommended only when its status is shortlist or candidate, it 
 - **Shed:** Upfront fees and brand pen prices not published in what was reviewed.
 - **Yucca Health:** Listed price requires a 6 month plan. Total billed upfront not confirmed.
 - **TrimRx:** One network lists $300 per sale, another $100 per card submit. Ongoing price conflicts ($199 flat or $299 after month one).
-- **Embody:** Fifth slot by default. Payout only clears the floor at the high end of its range. FDA warning letter status not checked.
+- **Embody:** Fifth slot by default. Payout only clears the floor at the high end of its range. No FDA warning letter found under its brand name on 2026-12-15; its legal company name is not confirmed.
 - **Fridays:** In the November 2026 warning letter batch per trackers.
 
 ## Offers
@@ -104,6 +104,7 @@ The most specific matching rule wins for each product (the one that sets the mos
 | research-chat-2026-12 | Research notes from the design chat (Dec 2026): third-party trackers and affiliate network listings | third_party | 2026-12-11 |
 | affiliate-listings | Affiliate network listings (reported payouts, unverified) | third_party | 2026-12-11 |
 | partner-pages | Partner marketing and pricing pages as summarized in research (not checkout-verified) | third_party | 2026-12-11 |
+| fda-warning-letters | FDA warning letters list on fda.gov, searched by brand name (a letter under another legal name would be missed) | regulator | 2026-12-15 |
 | fda-warning-trackers | Third-party trackers of FDA warning letters (not FDA's own list) | third_party | 2026-12-11 |
 | cms-bridge | CMS Medicare GLP-1 Bridge program terms | regulator | 2026-12-11 |
 | state-medicaid | State Medicaid program notices | regulator | 2026-12-11 |

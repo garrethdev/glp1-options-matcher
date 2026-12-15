@@ -23,6 +23,22 @@ test("health and meta", async () => {
   assert.deepEqual(h, { ok: true, store: "memory", partnerMode: "mock", marketplace: "snapshot" });
   const m = await (await fetch(base + "/v1/meta")).json();
   assert.deepEqual(m.partners.map(p => p.id).sort(), ["embody", "noom-med", "shed", "trimrx", "yucca"]);
+  assert.deepEqual(m.checkin.coverage, ["none", "job", "marketplace", "medicare", "medicaid", "tricare", "federal"]);
+  assert.equal(m.checkin.states.length, 51);
+});
+
+test("check-in match: the screens' own answers in, cards out, bad answers named", async () => {
+  const ok = await post("/v1/checkin/match", { state: "Ohio", age: "50_59", heightFt: 5, heightIn: 5, weightLb: 182, prefer: "shot", compounded: true, coverage: "none", budget: "150_300", history: ["none"] });
+  assert.equal(ok.status, 200);
+  const r = await ok.json();
+  assert.equal(r.status, "recommended");
+  assert.equal(r.options.length, 3);
+  assert.deepEqual(r.options[0], r.recommendation);
+  const stop = await (await post("/v1/checkin/match", { state: "Ohio", history: ["pancreatitis"] })).json();
+  assert.equal(stop.status, "see_doctor");
+  const bad = await post("/v1/checkin/match", { state: "Ohio", doctor: "yes", budget: "lots" });
+  assert.equal(bad.status, 400);
+  assert.deepEqual((await bad.json()).error.details.map(d => d.field).sort(), ["budget", "doctor"]);
 });
 
 test("match: 200 with a recommendation, 400 naming every bad field", async () => {

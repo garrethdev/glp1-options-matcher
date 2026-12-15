@@ -30,14 +30,24 @@ function randomCfg(rng) {
   return { ...CFG, payoutBasis: rng.pick(["high", "low"]), allowUncheckedWarning: rng.bool(0.7), minPayoutUsd: rng.pick([100, 150, 159, 200, 300]), planCopayEstimateUsd: rng.pick([0, 25, 40]) };
 }
 
+/* The real data with one live partner's FDA check wiped, so the "not checked" switch is exercised on every run. */
+const UNCHECKED_CATALOGS = ["noom-med", "shed", "yucca", "trimrx", "embody"].map(id => buildCatalog({
+  partners: catalog.partners.map(p => p.id === id ? { ...p, warningLetter: { status: "not_checked", date: null } } : p)
+}));
+
 test("engine agrees with the independent reference on random profiles and configs", () => {
   const rng = rngFor("agree-real");
   for (let i = 0; i < CASES; i++) {
     const raw = randomProfile(rng), cfg = randomCfg(rng);
-    const { profile, snap, result } = run(raw, catalog, cfg);
-    const ref = refRecommend(profile, catalog, { extra: snap.rules, county: snap.county, date: profile.date, cfg });
+    const cat = rng.bool(0.3) ? rng.pick(UNCHECKED_CATALOGS) : catalog;
+    const { profile, snap, result } = run(raw, cat, cfg);
+    const ref = refRecommend(profile, cat, { extra: snap.rules, county: snap.county, date: profile.date, cfg });
+    if (!cfg.allowUncheckedWarning && result.recommendation) {
+      assert.notEqual(cat.partnerById[result.recommendation.partner.id].warningLetter.status, "not_checked", fail("agree-real", i, { raw, cfg }, "an unchecked partner was listed"));
+    }
     const want = ref.status === "recommended" ? { status: ref.status, offer: ref.offer, route: ref.route, monthly: ref.monthly } : { status: ref.status };
     assert.deepEqual(summary(result), want, fail("agree-real", i, { raw, cfg }, "engine and reference disagree"));
+    if (ref.status === "recommended") assert.deepEqual(result.options.map(o => o.offer.id), ref.top, fail("agree-real", i, { raw, cfg }, "cards differ from the reference top three"));
   }
 });
 
@@ -61,11 +71,25 @@ test("invariants hold for every recommendation", () => {
     const raw = randomProfile(rng), cfg = randomCfg(rng);
     const { profile, result } = run(raw, catalog, cfg);
     const msg = m => fail("invariants", i, { raw, cfg }, m);
-    if (profile.pregnant || profile.thyroidCancerHistory) { assert.equal(result.status, "see_doctor", msg("safety")); continue; }
+    if (profile.pregnant || profile.thyroidCancerHistory || profile.pancreatitisHistory || profile.eatingDisorderHistory) {
+      assert.equal(result.status, "see_doctor", msg("safety"));
+      assert.deepEqual(result.options, [], msg("no cards on a safety stop"));
+      continue;
+    }
     if (profile.age !== undefined && profile.age < 18) { assert.equal(result.status, "under_age", msg("age")); continue; }
     const rec = result.recommendation;
     assert.equal(Boolean(rec), result.status === "recommended", msg("status matches presence"));
+    assert.ok(Array.isArray(result.options) && result.options.length <= 3, msg("at most three cards"));
+    assert.equal(result.options.length, Math.min(3, result.considered ? result.considered.length : 0), msg("a card for each of the top three"));
     if (!rec) continue;
+    assert.deepEqual(result.options[0], rec, msg("the first card is the pick"));
+    result.options.forEach((card, k) => {
+      assert.equal(card.offer.id, result.considered[k].offer, msg("cards follow the ranking"));
+      assert.equal(card.price.yearCostUsd, result.considered[k].yearCostUsd, msg("card price matches the ranking"));
+      const cp = catalog.productById[card.drug.productId];
+      if (cp.type === "compounded") assert.ok(profile.compounded, msg("no compounded card unless asked"));
+      if (profile.budgetUsd !== undefined) assert.ok(card.price.monthlyUsd <= profile.budgetUsd, msg("every card within budget"));
+    });
     const partner = catalog.partnerById[rec.partner.id], product = catalog.productById[rec.drug.productId], offer = catalog.offerById[rec.offer.id];
     assert.ok(partnerEligibility(partner, cfg).ok, msg("partner eligible"));
     assert.ok(partnerEligibility(partner, cfg).payoutUsd > cfg.minPayoutUsd, msg("payout above floor"));

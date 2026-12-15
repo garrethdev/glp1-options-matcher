@@ -7,8 +7,8 @@ const PAYER_LABEL = {
 };
 
 const MESSAGES = {
-  disclosure: "We may earn a commission if you sign up through our link. Partners that pay us are the only services we recommend, and we rank them by your cost.",
-  seeDoctor: "Based on your answers, talk with your own doctor before starting a GLP-1. We are not recommending a service.",
+  disclosure: "We may earn a commission if you sign up through our link. We only list services that pay us, and we rank them by your cost.",
+  seeDoctor: "Based on your answers, talk with your own doctor before starting a GLP-1. We are not listing a service.",
   underAge: "These services are for adults 18 and over.",
   unlikely: "Based on your height and weight, you are unlikely to qualify for a weight loss prescription. Most services need a BMI of 27 or higher.",
   noMatch: "None of our partner services fits your answers right now.",

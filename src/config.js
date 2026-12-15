@@ -6,7 +6,7 @@ const DEFAULTS = Object.freeze({
   host: "127.0.0.1",
   minPayoutUsd: 150,          // a partner must pay MORE than this to be recommendable
   payoutBasis: "high",        // "high" or "low" end of the reported payout range while payouts are unverified
-  allowUncheckedWarning: true, // partners whose FDA warning letter status is "not_checked" stay eligible, flagged
+  allowUncheckedWarning: false, // partners whose FDA warning letter status is "not_checked" are left out unless this is switched on
   planCopayEstimateUsd: 25,   // used only to rank a covered plan route whose copay is unknown
   maxBodyBytes: 16 * 1024,
   marketplaceApiKey: "",

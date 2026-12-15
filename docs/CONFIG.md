@@ -19,7 +19,7 @@ Everything is optional: the demo runs with no environment at all. Copy `.env.exa
 |---|---|---|
 | `MIN_PAYOUT_USD` | `150` | A partner must pay **more than** this to be recommended |
 | `PAYOUT_BASIS` | `high` | Which end of a reported payout range to trust: `high` or `low`. With `low`, TrimRx and Embody drop out |
-| `ALLOW_UNCHECKED_WARNING` | `true` | Keep partners whose FDA warning letter status is not checked yet (they get a note). `false` excludes them |
+| `ALLOW_UNCHECKED_WARNING` | `false` | Partners whose FDA warning letter status is not checked are left out. `true` keeps them, with a note |
 | `PLAN_COPAY_ESTIMATE_USD` | `25` | Copay used to rank a covered plan route whose real copay the plan sets. The response says when it was used |
 
 ## Marketplace coverage
@@ -54,6 +54,6 @@ These are the settings and data to change before real users:
 1. Replace each `affiliateUrl` placeholder in `src/data/partners.js` once the affiliate program approves the account.
 2. Confirm which form fields each partner accepts, and list them in its `prefill`.
 3. Verify each payout and price at the partner's checkout, and set `verified` on those rows.
-4. Check Embody's FDA warning letter status, then set `ALLOW_UNCHECKED_WARNING=false`.
+4. Confirm each listed partner's legal company name and search FDA's warning letter list for it. The 2026-12-15 check was by brand name only. Keep `ALLOW_UNCHECKED_WARNING=false`.
 5. Set `PARTNER_MODE=live`, `PUBLIC_BASE_URL`, `DATA_DIR`, `MAIL_WEBHOOK_URL`, `ADMIN_TOKEN` and `MARKETPLACE_API_KEY`.
 6. Put an API gateway with auth and rate limits in front.

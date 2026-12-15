@@ -24,7 +24,7 @@
     <!-- Step 1: intake -->
     <section id="intake" class="screen" aria-labelledby="intake-title">
       <h1 id="intake-title">Find the GLP-1 option that fits you</h1>
-      <p class="lede">Answer once. We recommend one service and show the price, any upfront fee and the medication.</p>
+      <p class="lede">Answer once. We show the service that costs you least, with the price, any upfront fee and the medication.</p>
       <form id="intake-form" novalidate>
         <fieldset>
           <legend>Where you live</legend>
@@ -105,6 +105,8 @@
           <legend>Safety</legend>
           <label class="inline"><input type="checkbox" name="pregnant" data-testid="pregnant"> I am pregnant, breastfeeding or trying to get pregnant</label>
           <label class="inline"><input type="checkbox" name="thyroidCancerHistory" data-testid="thyroid"> I or a close relative had medullary thyroid cancer or MEN 2</label>
+          <label class="inline"><input type="checkbox" name="pancreatitisHistory" data-testid="pancreatitis"> I have had pancreatitis</label>
+          <label class="inline"><input type="checkbox" name="eatingDisorderHistory" data-testid="eating-disorder"> I have had an eating disorder</label>
         </fieldset>
 
         <div class="errors" id="intake-errors" role="alert" data-testid="intake-errors"></div>

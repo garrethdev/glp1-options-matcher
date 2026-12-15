@@ -127,6 +127,9 @@ const { evaluateOffers } = require("src/engine/offers.js");
 const { cheaperOptions } = require("src/engine/cheaper.js");
 const { MESSAGES } = require("src/engine/messages.js");
 
+/* How many result cards a response carries: the pick and up to two runners up. */
+const MAX_OPTIONS = 3;
+
 /* The whole decision, as a pure function: same inputs, same answer. No clock unless `date` is
    missing, no network, no globals. An LLM never runs here.
 
@@ -146,17 +149,20 @@ function recommend(input, catalog, opts = {}) {
     coverageNote: opts.coverageNote || null
   };
 
-  if (profile.pregnant || profile.thyroidCancerHistory) return { ...base, status: RESULT_STATUS.SEE_DOCTOR, message: MESSAGES.seeDoctor, recommendation: null };
-  if (profile.age !== undefined && profile.age < 18) return { ...base, status: RESULT_STATUS.UNDER_AGE, message: MESSAGES.underAge, recommendation: null };
+  if (profile.pregnant || profile.thyroidCancerHistory || profile.pancreatitisHistory || profile.eatingDisorderHistory) return { ...base, status: RESULT_STATUS.SEE_DOCTOR, message: MESSAGES.seeDoctor, recommendation: null, options: [] };
+  if (profile.age !== undefined && profile.age < 18) return { ...base, status: RESULT_STATUS.UNDER_AGE, message: MESSAGES.underAge, recommendation: null, options: [] };
 
   const q = qualifyBand(profile);
   const qualify = { band: q.band, message: MESSAGES.qualify[q.band] || "" };
-  if (q.band === QUALIFY.UNLIKELY) return { ...base, status: RESULT_STATUS.UNLIKELY_TO_QUALIFY, message: MESSAGES.unlikely, qualify, recommendation: null };
+  if (q.band === QUALIFY.UNLIKELY) return { ...base, status: RESULT_STATUS.UNLIKELY_TO_QUALIFY, message: MESSAGES.unlikely, qualify, recommendation: null, options: [] };
 
   const coverage = evaluateCoverage(profile, catalog, { extraRules: opts.extraRules, county: opts.county, date });
   const { eligible, excluded } = evaluateOffers(profile, catalog, { coverage, extraRules: opts.extraRules, county: opts.county, date, cfg });
   const top = eligible[0] || null;
-  const recommendation = top ? describe(top, profile, catalog, coverage) : null;
+  /* The pick plus the next cheapest offers, each with everything a result card needs.
+     options[0] is always the same object the `recommendation` field carries. */
+  const options = eligible.slice(0, MAX_OPTIONS).map(c => describe(c, profile, catalog, coverage));
+  const recommendation = options[0] || null;
   const cheaper = cheaperOptions(profile, catalog, { coverage, recommendation, date });
 
   let message = null;
@@ -172,6 +178,7 @@ function recommend(input, catalog, opts = {}) {
     message,
     qualify,
     recommendation,
+    options,
     cheaperOptions: cheaper,
     coverage: coverage.map(c => ({ ...c, brand: catalog.productById[c.product].brand })),
     considered: eligible.map(c => ({ offer: c.offer.id, partner: c.partner.id, monthlyUsd: c.price.monthlyUsd, yearCostUsd: c.price.yearCostUsd, route: c.price.route })),
@@ -210,7 +217,7 @@ function describe(top, profile, catalog, coverage) {
   };
 }
 
-module.exports = { recommend };
+module.exports = { recommend, MAX_OPTIONS };
 
 },
 "src/data/index.js": function (module, exports, require) {
@@ -279,6 +286,8 @@ const FIELDS = {
   incomeUsd: { check: range(0, 10000000) },
   pregnant: { def: false, check: boolean },
   thyroidCancerHistory: { def: false, check: boolean },
+  pancreatitisHistory: { def: false, check: boolean },
+  eatingDisorderHistory: { def: false, check: boolean },
   date: { check: v => isIsoDate(v) ? [v] : "must be YYYY-MM-DD" }
 };
 
@@ -471,7 +480,7 @@ const DEFAULTS = Object.freeze({
   host: "127.0.0.1",
   minPayoutUsd: 150,          // a partner must pay MORE than this to be recommendable
   payoutBasis: "high",        // "high" or "low" end of the reported payout range while payouts are unverified
-  allowUncheckedWarning: true, // partners whose FDA warning letter status is "not_checked" stay eligible, flagged
+  allowUncheckedWarning: false, // partners whose FDA warning letter status is "not_checked" are left out unless this is switched on
   planCopayEstimateUsd: 25,   // used only to rank a covered plan route whose copay is unknown
   maxBodyBytes: 16 * 1024,
   marketplaceApiKey: "",
@@ -788,8 +797,8 @@ const PAYER_LABEL = {
 };
 
 const MESSAGES = {
-  disclosure: "We may earn a commission if you sign up through our link. Partners that pay us are the only services we recommend, and we rank them by your cost.",
-  seeDoctor: "Based on your answers, talk with your own doctor before starting a GLP-1. We are not recommending a service.",
+  disclosure: "We may earn a commission if you sign up through our link. We only list services that pay us, and we rank them by your cost.",
+  seeDoctor: "Based on your answers, talk with your own doctor before starting a GLP-1. We are not listing a service.",
   underAge: "These services are for adults 18 and over.",
   unlikely: "Based on your height and weight, you are unlikely to qualify for a weight loss prescription. Most services need a BMI of 27 or higher.",
   noMatch: "None of our partner services fits your answers right now.",
@@ -1021,6 +1030,11 @@ module.exports = [
 /* Telehealth partners. Only partners that are shortlisted or candidates, pay MORE than the payout floor,
    and have no FDA warning letter can be recommended (see engine/partners.js).
 
+   Warning letter status for the five recommendable partners was searched on FDA's own warning letter
+   list by brand name on 2026-12-15 (see the fda-warning-letters source). A letter issued under a legal
+   company name that does not mention the brand would be missed, so recheck with each partner's legal
+   name before launch. The excluded partners still rest on third-party trackers.
+
    Every payout and price here is unverified: reported by affiliate networks and third-party pages.
    Affiliate links are placeholders until each program approves the account.
    `prefill` lists query parameters the partner's form is known to accept. None are confirmed yet,
@@ -1042,7 +1056,7 @@ module.exports = [
   {
     id: "noom-med", name: "Noom Med", status: "shortlist",
     payout: { lowUsd: 160, highUsd: 160, network: "FlexOffers", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: true, acceptedPayers: ["employer_sf", "employer_fi", "marketplace", "fehb", "medicare"],
     statesExcluded: [],
     affiliateUrl: "https://partners.example/noom-med?aff=PLACEHOLDER",
@@ -1054,7 +1068,7 @@ module.exports = [
   {
     id: "shed", name: "Shed", status: "shortlist",
     payout: { lowUsd: 350, highUsd: 350, network: "Katalys", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/shed?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
@@ -1064,7 +1078,7 @@ module.exports = [
   {
     id: "yucca", name: "Yucca Health", status: "shortlist",
     payout: { lowUsd: 400, highUsd: 400, network: "Katalys", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/yucca?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
@@ -1075,7 +1089,7 @@ module.exports = [
   {
     id: "trimrx", name: "TrimRx", status: "shortlist",
     payout: { lowUsd: 100, highUsd: 300, network: "multiple", verified: false },
-    warningLetter: { status: "none_found", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/trimrx?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
@@ -1085,12 +1099,12 @@ module.exports = [
   {
     id: "embody", name: "Embody", status: "candidate",
     payout: { lowUsd: 150, highUsd: 200, network: "Katalys", verified: false },
-    warningLetter: { status: "not_checked", date: null },
+    warningLetter: { status: "none_found", date: null, checked: "2026-12-15", source: "fda-warning-letters" },
     billsInsurance: false, acceptedPayers: [], statesExcluded: [],
     affiliateUrl: "https://partners.example/embody?aff=PLACEHOLDER",
     prefill: { supported: false, params: {} },
     checklist: CHECKLIST_TELEHEALTH, rxId: RX_ID, source: "affiliate-listings",
-    notes: "Fifth slot by default. Payout only clears the floor at the high end of its range. FDA warning letter status not checked."
+    notes: "Fifth slot by default. Payout only clears the floor at the high end of its range. No FDA warning letter found under its brand name on 2026-12-15; its legal company name is not confirmed."
   },
   {
     id: "fridays", name: "Fridays", status: "candidate",
@@ -1266,6 +1280,7 @@ module.exports = [
   { id: "research-chat-2026-12", name: "Research notes from the design chat (Dec 2026): third-party trackers and affiliate network listings", kind: "third_party", checked: "2026-12-11" },
   { id: "affiliate-listings", name: "Affiliate network listings (reported payouts, unverified)", kind: "third_party", checked: "2026-12-11" },
   { id: "partner-pages", name: "Partner marketing and pricing pages as summarized in research (not checkout-verified)", kind: "third_party", checked: "2026-12-11" },
+  { id: "fda-warning-letters", name: "FDA warning letters list on fda.gov, searched by brand name (a letter under another legal name would be missed)", kind: "regulator", checked: "2026-12-15" },
   { id: "fda-warning-trackers", name: "Third-party trackers of FDA warning letters (not FDA's own list)", kind: "third_party", checked: "2026-12-11" },
   { id: "cms-bridge", name: "CMS Medicare GLP-1 Bridge program terms", kind: "regulator", checked: "2026-12-11" },
   { id: "state-medicaid", name: "State Medicaid program notices", kind: "regulator", checked: "2026-12-11" },
